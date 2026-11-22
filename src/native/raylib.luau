@@ -2,20 +2,20 @@
 --!optimize 2
 --!native
 
-local ffi = zune.ffi;
+local c = zune.c;
 
-local int = ffi.types.i32;
-local uint = ffi.types.u32;
-local bool = ffi.types.u8;
-local float = ffi.types.float;
+local int = c.types.int32;
+local uint = c.types.uint32;
+local bool = c.types.uint8;
+local float = c.types.float;
 
-local Vector2 = ffi.types.vector2_32;
+local Vector2 = c.types.vector2_32;
 export type Vector2 = vector;
 
-local Vector3 = ffi.types.vector3_32;
+local Vector3 = c.types.vector3_32;
 export type Vector3 = vector;
 
-local Vector4 = ffi.struct({
+local Vector4 = c.struct({
     { x = float },
     { y = float },
     { z = float },
@@ -26,7 +26,7 @@ export type Vector4 = typeof(Vector4:new({}))
 local Quaternion = Vector4;
 export type Quaternion = typeof(Quaternion:new({}))
 
-local Matrix = ffi.struct({
+local Matrix = c.struct({
     { m0 = float }, { m4 = float }, { m8 = float }, { m12 = float },
     { m1 = float }, { m5 = float }, { m9 = float }, { m13 = float },
     { m2 = float }, { m6 = float }, { m10 = float }, { m14 = float },
@@ -34,15 +34,15 @@ local Matrix = ffi.struct({
 });
 export type Matrix = typeof(Matrix:new({}))
 
-local Color = ffi.struct({
-    { r = ffi.types.u8 },
-    { g = ffi.types.u8 },
-    { b = ffi.types.u8 },
-    { a = ffi.types.u8 },
+local Color = c.struct({
+    { r = c.types.uint8 },
+    { g = c.types.uint8 },
+    { b = c.types.uint8 },
+    { a = c.types.uint8 },
 });
 export type Color = typeof(Color:new({}))
 
-local Rectangle = ffi.struct({
+local Rectangle = c.struct({
     { x = float },
     { y = float },
     { width = float },
@@ -50,8 +50,8 @@ local Rectangle = ffi.struct({
 });
 export type Rectangle = typeof(Rectangle:new({}))
 
-local Image = ffi.struct({
-    { data = ffi.types.pointer },
+local Image = c.struct({
+    { data = c.types.pointer },
     { width = int },
     { height = int },
     { mipmaps = int },
@@ -59,7 +59,7 @@ local Image = ffi.struct({
 });
 export type Image = typeof(Image:new({}))
 
-local Texture = ffi.struct({
+local Texture = c.struct({
     { id = uint },
     { width = int },
     { height = int },
@@ -74,7 +74,7 @@ export type Texture2D = typeof(Texture2D:new({}))
 local TextureCubemap = Texture;
 export type TextureCubemap = typeof(TextureCubemap:new({}))
 
-local RenderTexture = ffi.struct({
+local RenderTexture = c.struct({
     { id = uint },
     { texture = Texture },
     { depth = Texture },
@@ -84,7 +84,7 @@ export type RenderTexture = typeof(RenderTexture:new({}))
 local RenderTexture2D = RenderTexture;
 export type RenderTexture2D = typeof(RenderTexture2D:new({}))
 
-local NPatchInfo = ffi.struct({
+local NPatchInfo = c.struct({
     { source = Rectangle },
     { left = int },
     { top = int },
@@ -94,7 +94,7 @@ local NPatchInfo = ffi.struct({
 });
 export type NPatchInfo = typeof(NPatchInfo:new({}))
 
-local GlyphInfo = ffi.struct({
+local GlyphInfo = c.struct({
     { value = int },
     { offsetX = int },
     { offsetY = int },
@@ -103,17 +103,17 @@ local GlyphInfo = ffi.struct({
 });
 export type GlyphInfo = typeof(GlyphInfo:new({}))
 
-local Font = ffi.struct({
+local Font = c.struct({
     { baseSize = int },
     { glyphCount = int },
     { glyphPadding = int },
     { texture = Texture2D },
-    { recs = ffi.types.pointer },
-    { glyphs = ffi.types.pointer },
+    { recs = c.types.pointer },
+    { glyphs = c.types.pointer },
 });
 export type Font = typeof(Font:new({}))
 
-local Camera3D = ffi.struct({
+local Camera3D = c.struct({
     { position = Vector3 },
     { target = Vector3 },
     { up = Vector3 },
@@ -124,7 +124,7 @@ export type Camera3D = typeof(Camera3D:new({}))
 
 local Camera = Camera3D;
 
-local Camera2D = ffi.struct({
+local Camera2D = c.struct({
     { offset = Vector2 },
     { target = Vector2 },
     { rotation = float },
@@ -132,90 +132,90 @@ local Camera2D = ffi.struct({
 });
 export type Camera2D = typeof(Camera2D:new({}))
 
-local Mesh = ffi.struct({
+local Mesh = c.struct({
     { vertexCount = int },
     { triangleCount = int },
-    { vertices = ffi.types.pointer },
-    { texcoords = ffi.types.pointer },
-    { texcoords2 = ffi.types.pointer },
-    { normals = ffi.types.pointer },
-    { tangents = ffi.types.pointer },
-    { colors = ffi.types.pointer },
-    { indices = ffi.types.pointer },
-    { animVertices = ffi.types.pointer },
-    { animNormals = ffi.types.pointer },
-    { boneIds = ffi.types.pointer },
-    { boneWeights = ffi.types.pointer },
+    { vertices = c.types.pointer },
+    { texcoords = c.types.pointer },
+    { texcoords2 = c.types.pointer },
+    { normals = c.types.pointer },
+    { tangents = c.types.pointer },
+    { colors = c.types.pointer },
+    { indices = c.types.pointer },
+    { animVertices = c.types.pointer },
+    { animNormals = c.types.pointer },
+    { boneIds = c.types.pointer },
+    { boneWeights = c.types.pointer },
     { vaoId = uint },
-    { vboId = ffi.types.pointer },
+    { vboId = c.types.pointer },
 });
 export type Mesh = typeof(Mesh:new({}))
 
-local Shader = ffi.struct({
+local Shader = c.struct({
     { id = uint },
-    { locs = ffi.types.pointer },
+    { locs = c.types.pointer },
 });
 export type Shader = typeof(Shader:new({}))
 
-local MaterialMap = ffi.struct({
+local MaterialMap = c.struct({
     { texture = Texture2D },
     { color = Color },
     { value = float },
 });
 export type MaterialMap = typeof(MaterialMap:new({}))
 
-local float2 = ffi.struct({{_1 = float}, {_2 = float}});
-local float4 = ffi.struct({{_1 = float}, {_2 = float}, {_3 = float}, {_4 = float}});
+local float2 = c.struct({{_1 = float}, {_2 = float}});
+local float4 = c.struct({{_1 = float}, {_2 = float}, {_3 = float}, {_4 = float}});
 
-local Material = ffi.struct({
+local Material = c.struct({
     { shader = Shader },
-    { maps = ffi.types.pointer },
+    { maps = c.types.pointer },
     { params = float4},
 });
 export type Material = typeof(Material:new({}))
 
-local Transform = ffi.struct({
+local Transform = c.struct({
     { translation = Vector3 },
     { rotation = Quaternion },
     { scale = Vector3 },
 });
 export type Transform = typeof(Transform:new({}))
 
-local BoneInfo = ffi.struct({
-    { name = ffi.types.u8:array(32) },
+local BoneInfo = c.struct({
+    { name = c.types.uint8:array(32) },
     { parent = int },
 });
 export type BoneInfo = typeof(BoneInfo:new({}))
 
-local Model = ffi.struct({
+local Model = c.struct({
     { transform = Matrix },
     { meshCount = int },
     { materialCount = int },
-    { meshes = ffi.types.pointer },
-    { materials = ffi.types.pointer },
-    { meshMaterial = ffi.types.pointer },
+    { meshes = c.types.pointer },
+    { materials = c.types.pointer },
+    { meshMaterial = c.types.pointer },
     { boneCount = int },
-    { bones = ffi.types.pointer },
-    { bindPose = ffi.types.pointer },
+    { bones = c.types.pointer },
+    { bindPose = c.types.pointer },
 });
 export type Model = typeof(Model:new({}))
 
-local ModelAnimation = ffi.struct({
+local ModelAnimation = c.struct({
     { boneCount = int },
     { frameCount = int },
-    { bones = ffi.types.pointer },
-    { framePoses = ffi.types.pointer },
-    { name = ffi.types.u8:array(32) },
+    { bones = c.types.pointer },
+    { framePoses = c.types.pointer },
+    { name = c.types.uint8:array(32) },
 });
 export type ModelAnimation = typeof(ModelAnimation:new({}))
 
-local Ray = ffi.struct({
+local Ray = c.struct({
     { position = Vector3 },
     { direction = Vector3 },
 });
 export type Ray = typeof(Ray:new({}))
 
-local RayCollision = ffi.struct({
+local RayCollision = c.struct({
     { hit = bool },
     { distance = float },
     { point = Vector3 },
@@ -223,51 +223,51 @@ local RayCollision = ffi.struct({
 });
 export type RayCollision = typeof(RayCollision:new({}))
 
-local BoundingBox = ffi.struct({
+local BoundingBox = c.struct({
     { min = Vector3 },
     { max = Vector3 },
 });
 export type BoundingBox = typeof(BoundingBox:new({}))
 
-local Wave = ffi.struct({
+local Wave = c.struct({
     { frameCount = uint },
     { sampleRate = uint },
     { sampleSize = uint },
     { channels = uint },
-    { data = ffi.types.pointer },
+    { data = c.types.pointer },
 });
 export type Wave = typeof(Wave:new({}))
 
-local rAudioBuffer = ffi.struct({}); -- opaque
+local rAudioBuffer = c.struct({}); -- opaque
 export type rAudioBuffer = typeof(rAudioBuffer:new({}))
-local rAudioProcessor = ffi.struct({}); -- opaque
+local rAudioProcessor = c.struct({}); -- opaque
 export type rAudioProcessor = typeof(rAudioProcessor:new({}))
 
-local AudioStream = ffi.struct({
-    { buffer = ffi.types.pointer },
-    { processor = ffi.types.pointer },
+local AudioStream = c.struct({
+    { buffer = c.types.pointer },
+    { processor = c.types.pointer },
     { sampleRate = uint },
     { sampleSize = uint },
     { channels = uint },
 });
 export type AudioStream = typeof(AudioStream:new({}))
 
-local Sound = ffi.struct({
+local Sound = c.struct({
     { stream = AudioStream },
     { frameCount = uint },
 });
 export type Sound = typeof(Sound:new({}))
 
-local Music = ffi.struct({
+local Music = c.struct({
     { stream = AudioStream },
     { frameCount = uint },
     { looping = bool },
     { ctxType = int },
-    { ctxData = ffi.types.pointer },
+    { ctxData = c.types.pointer },
 });
 export type Music = typeof(Music:new({}))
 
-local VrDeviceInfo = ffi.struct({
+local VrDeviceInfo = c.struct({
     { hResolution = int },
     { vResolution = int },
     { hScreenSize = float },
@@ -280,9 +280,9 @@ local VrDeviceInfo = ffi.struct({
 });
 export type VrDeviceInfo = typeof(VrDeviceInfo:new({}))
 
-local VrStereoConfig = ffi.struct({
-    { projection = ffi.struct({{_1 = Matrix}, {_2 = Matrix}}) },
-    { viewOffset = ffi.struct({{_1 = Matrix}, {_2 = Matrix}}) },
+local VrStereoConfig = c.struct({
+    { projection = c.struct({{_1 = Matrix}, {_2 = Matrix}}) },
+    { viewOffset = c.struct({{_1 = Matrix}, {_2 = Matrix}}) },
     { leftLensCenter = float2 },
     { rightLensCenter = float2 },
     { leftScreenCenter = float2 },
@@ -292,24 +292,24 @@ local VrStereoConfig = ffi.struct({
 });
 export type VrStereoConfig = typeof(VrStereoConfig:new({}))
 
-local FilePathList = ffi.struct({
+local FilePathList = c.struct({
     { capacity = uint },
     { count = uint },
-    { paths = ffi.types.pointer },
+    { paths = c.types.pointer },
 });
 export type FilePathList = typeof(FilePathList:new({}))
 
-local AutomationEvent = ffi.struct({
+local AutomationEvent = c.struct({
     { frame = uint },
     { type = uint },
-    { params = ffi.struct({{_1 = int}, {_2 = int}, {_3 = int}, {_4 = int}}) },
+    { params = c.struct({{_1 = int}, {_2 = int}, {_3 = int}, {_4 = int}}) },
 });
 export type AutomationEvent = typeof(AutomationEvent:new({}))
 
-local AutomationEventList = ffi.struct({
+local AutomationEventList = c.struct({
     { capacity = uint },
     { count = uint },
-    { events = ffi.types.pointer },
+    { events = c.types.pointer },
 });
 export type AutomationEventList = typeof(AutomationEventList:new({}))
 
@@ -358,7 +358,7 @@ local export = {
         AutomationEventList = AutomationEventList,
     },
     ptrs = {
-        Camera = ffi.types.pointer:newTag("Camera"),
+        Camera = c.types.pointer:newTag("Camera"),
     },
 
     LIGHTGRAY = Color:new{ r = 200, g = 200, b = 200, a = 255 },

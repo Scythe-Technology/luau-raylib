@@ -1,0 +1,71 @@
+--!strict
+local pkg = require("@zune/package")
+
+local VERSION = `5.5`
+local RAYLIB = `https://github.com/raysan5/raylib/releases/download`
+
+return {
+    name = "luau-raylib",
+    version = "0.0.0",
+    build = function(b: pkg.Build)
+        local pack = b.switch({
+            ["x86_64-linux"] = {
+                url = `{RAYLIB}/{VERSION}/raylib-{VERSION}_linux_amd64.tar.gz`,
+                hash = "PSU2KEOzOwjtjEhFnUTFbY_kLXcY1n8gg2FnYF5TDug=",
+            },
+            ["x86_64-macos"] = {
+                url = `{RAYLIB}/{VERSION}/raylib-{VERSION}_macos.tar.gz`,
+                hash = "11KqdUucdcTucgKrDojwcXyVqX_M8DzpcwzoTtHumnI=",
+            },
+            ["aarch64-macos"] = {
+                url = `{RAYLIB}/{VERSION}/raylib-{VERSION}_macos.tar.gz`,
+                hash = "11KqdUucdcTucgKrDojwcXyVqX_M8DzpcwzoTtHumnI=",
+            },
+            ["x86_64-windows"] = {
+                url = `{RAYLIB}/{VERSION}/raylib-{VERSION}_win64_mingw-w64.zip`,
+                hash = "KQGEMFQqXJ8g_eRhHzs0RN1u7nHLp6nnDkXvh3-JT90=",
+            },
+        })
+
+        local lib = b.dependency({
+            url = pack.url,
+            hash = pack.hash,
+            paths = {"lib", "LICENSE", "README.md"},
+            artifact = true,
+        })
+        local bin = lib:path(b.switch({
+            ["x86_64-linux"] = "lib/libraylib.so.5.5.0",
+            ["x86_64-macos"] = "lib/libraylib.5.5.0.dylib",
+            ["aarch64-macos"] = "lib/libraylib.5.5.0.dylib",
+            ["x86_64-windows"] = "lib/raylib.dll",
+        }))
+
+        b.export("bin", bin)
+        b.export("target_name", b.switch({
+            ["x86_64-linux"] = "raylib.so",
+            ["x86_64-macos"] = "raylib.dylib",
+            ["aarch64-macos"] = "raylib.dylib",
+            ["x86_64-windows"] = "raylib.dll",
+        }))
+
+        b.module(b.self():path("src/.bin.luau"), assert(bin):abs())
+
+        -- build test
+        b.install(bin)
+        
+        b.entry(b.self():path("examples/3d/camera_fps.luau")) -- demo file
+        b.embedScript(b.self():glob("src/**/*.luau")) -- all source file
+        b.embedScript(b.self():path(".config.luau")) -- project config
+        b.embedScript(b.std():glob("**/*.luau")) -- all zune std
+        
+        b.bind({
+            luau = {
+                aliases = {
+                    zune = b.std(),
+                    raylib = b.self():path("src"),
+                }
+            }
+        })
+    end,
+    paths = {"src", "README.md", "LICENSE", "RAYLIB-LICENSE"}
+}

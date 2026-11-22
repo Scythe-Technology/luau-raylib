@@ -2,20 +2,20 @@
 --!optimize 2
 --!native
 
-local ffi = zune.ffi;
+local c = zune.c;
 
 local raylib = require("./raylib");
 
 local structs = raylib.structs;
 
-local void = ffi.types.void;
-local int = ffi.types.i32;
-local bool = ffi.types.u8;
-local float = ffi.types.float;
+local void = c.types.void;
+local int = c.types.int32;
+local bool = c.types.uint8;
+local float = c.types.float;
 type int = number;
 type bool = number;
 type float = number;
-type cstring = string | buffer | FFIPointer;
+type cstring = string | buffer | CPointer;
 
 local Vector2 = structs.Vector2;
 local Color = structs.Color;
@@ -42,7 +42,7 @@ export type Fns = {
     DrawLine: (startPosX: int, startPosY: int, endPosX: int, endPosY: int, color: Color) -> (),
     DrawLineV: (startPos: Vector2, endPos: Vector2, color: Color) -> (),
     DrawLineEx: (startPos: Vector2, endPos: Vector2, thick: float, color: Color) -> (),
-    DrawLineStrip: (points: FFIPointer, pointCount: int, color: Color) -> (),
+    DrawLineStrip: (points: CPointer, pointCount: int, color: Color) -> (),
     DrawLineBezier: (startPos: Vector2, endPos: Vector2, thick: float, color: Color) -> (),
     DrawCircle: (centerX: int, centerY: int, radius: float, color: Color) -> (),
     DrawCircleSector: (center: Vector2, radius: float, startAngle: float, endAngle: float, segments: int, color: Color) -> (),
@@ -69,16 +69,16 @@ export type Fns = {
     DrawRectangleRoundedLinesEx: (rec: Rectangle, roundness: float, segments: int, lineThick: float, color: Color) -> (),
     DrawTriangle: (v1: Vector2, v2: Vector2, v3: Vector2, color: Color) -> (),
     DrawTriangleLines: (v1: Vector2, v2: Vector2, v3: Vector2, color: Color) -> (),
-    DrawTriangleFan: (points: FFIPointer, pointCount: int, color: Color) -> (),
-    DrawTriangleStrip: (points: FFIPointer, pointCount: int, color: Color) -> (),
+    DrawTriangleFan: (points: CPointer, pointCount: int, color: Color) -> (),
+    DrawTriangleStrip: (points: CPointer, pointCount: int, color: Color) -> (),
     DrawPoly: (center: Vector2, sides: int, radius: float, rotation: float, color: Color) -> (),
     DrawPolyLines: (center: Vector2, sides: int, radius: float, rotation: float, color: Color) -> (),
     DrawPolyLinesEx: (center: Vector2, sides: int, radius: float, rotation: float, lineThick: float, color: Color) -> (),
-    DrawSplineLinear: (points: FFIPointer, pointCount: int, thick: float, color: Color) -> (),
-    DrawSplineBasis: (points: FFIPointer, pointCount: int, thick: float, color: Color) -> (),
-    DrawSplineCatmullRom: (points: FFIPointer, pointCount: int, thick: float, color: Color) -> (),
-    DrawSplineBezierQuadratic: (points: FFIPointer, pointCount: int, thick: float, color: Color) -> (),
-    DrawSplineBezierCubic: (points: FFIPointer, pointCount: int, thick: float, color: Color) -> (),
+    DrawSplineLinear: (points: CPointer, pointCount: int, thick: float, color: Color) -> (),
+    DrawSplineBasis: (points: CPointer, pointCount: int, thick: float, color: Color) -> (),
+    DrawSplineCatmullRom: (points: CPointer, pointCount: int, thick: float, color: Color) -> (),
+    DrawSplineBezierQuadratic: (points: CPointer, pointCount: int, thick: float, color: Color) -> (),
+    DrawSplineBezierCubic: (points: CPointer, pointCount: int, thick: float, color: Color) -> (),
     DrawSplineSegmentLinear: (p1: Vector2, p2: Vector2, thick: float, color: Color) -> (),
     DrawSplineSegmentBasis: (p1: Vector2, p2: Vector2, p3: Vector2, p4: Vector2, thick: float, color: Color) -> (),
     DrawSplineSegmentCatmullRom: (p1: Vector2, p2: Vector2, p3: Vector2, p4: Vector2, thick: float, color: Color) -> (),
@@ -97,8 +97,8 @@ export type Fns = {
     CheckCollisionPointCircle: (point: Vector2, center: Vector2, radius: float) -> bool,
     CheckCollisionPointTriangle: (point: Vector2, p1: Vector2, p2: Vector2, p3: Vector2) -> bool,
     CheckCollisionPointLine: (point: Vector2, p1: Vector2, p2: Vector2, threshold: int) -> bool,
-    CheckCollisionPointPoly: (point: Vector2, points: FFIPointer, pointCount: int) -> bool,
-    CheckCollisionLines: (startPos1: Vector2, endPos1: Vector2, startPos2: Vector2, endPos2: Vector2, collisionPoint: FFIPointer) -> bool,
+    CheckCollisionPointPoly: (point: Vector2, points: CPointer, pointCount: int) -> bool,
+    CheckCollisionLines: (startPos1: Vector2, endPos1: Vector2, startPos2: Vector2, endPos2: Vector2, collisionPoint: CPointer) -> bool,
     GetCollisionRec: (rec1: Rectangle, rec2: Rectangle) -> Rectangle,
 };
 
@@ -122,7 +122,7 @@ return {
         -- void DrawLineEx(Vector2 startPos, Vector2 endPos, float thick, Color color);
         DrawLineEx = fn(void, { Vector2, Vector2, float, Color }),
         -- void DrawLineStrip(const Vector2 *points, int pointCount, Color color);
-        DrawLineStrip = fn(void, { ffi.types.pointer, int, Color }),
+        DrawLineStrip = fn(void, { c.types.pointer, int, Color }),
         -- void DrawLineBezier(Vector2 startPos, Vector2 endPos, float thick, Color color);
         DrawLineBezier = fn(void, { Vector2, Vector2, float, Color }),
         -- void DrawCircle(int centerX, int centerY, float radius, Color color
@@ -176,9 +176,9 @@ return {
         -- void DrawTriangleLines(Vector2 v1, Vector2 v2, Vector2 v3, Color color);
         DrawTriangleLines = fn(void, { Vector2, Vector2, Vector2, Color }),
         -- void DrawTriangleFan(const Vector2 *points, int pointCount, Color color);
-        DrawTriangleFan = fn(void, { ffi.types.pointer, int, Color }),
+        DrawTriangleFan = fn(void, { c.types.pointer, int, Color }),
         -- void DrawTriangleStrip(const Vector2 *points, int pointCount, Color color);
-        DrawTriangleStrip = fn(void, { ffi.types.pointer, int, Color }),
+        DrawTriangleStrip = fn(void, { c.types.pointer, int, Color }),
         -- void DrawPoly(Vector2 center, int sides, float radius, float rotation, Color color);
         DrawPoly = fn(void, { Vector2, int, float, float, Color }),
         -- void DrawPolyLines(Vector2 center, int sides, float radius, float rotation, Color color);
@@ -187,15 +187,15 @@ return {
         DrawPolyLinesEx = fn(void, { Vector2, int, float, float, float, Color }),
 
         -- void DrawSplineLinear(const Vector2 *points, int pointCount, float thick, Color color);
-        DrawSplineLinear = fn(void, { ffi.types.pointer, int, float, Color }),
+        DrawSplineLinear = fn(void, { c.types.pointer, int, float, Color }),
         -- void DrawSplineBasis(const Vector2 *points, int pointCount, float thick, Color color);
-        DrawSplineBasis = fn(void, { ffi.types.pointer, int, float, Color }),
+        DrawSplineBasis = fn(void, { c.types.pointer, int, float, Color }),
         -- void DrawSplineCatmullRom(const Vector2 *points, int pointCount, float thick, Color color);
-        DrawSplineCatmullRom = fn(void, { ffi.types.pointer, int, float, Color }),
+        DrawSplineCatmullRom = fn(void, { c.types.pointer, int, float, Color }),
         -- void DrawSplineBezierQuadratic(const Vector2 *points, int pointCount, float thick, Color color);
-        DrawSplineBezierQuadratic = fn(void, { ffi.types.pointer, int, float, Color }),
+        DrawSplineBezierQuadratic = fn(void, { c.types.pointer, int, float, Color }),
         -- void DrawSplineBezierCubic(const Vector2 *points, int pointCount, float thick, Color color);
-        DrawSplineBezierCubic = fn(void, { ffi.types.pointer, int, float, Color }),
+        DrawSplineBezierCubic = fn(void, { c.types.pointer, int, float, Color }),
         -- void DrawSplineSegmentLinear(Vector2 p1, Vector2 p2, float thick, Color color);
         DrawSplineSegmentLinear = fn(void, { Vector2, Vector2, float, Color }),
         -- void DrawSplineSegmentBasis(Vector2 p1, Vector2 p2, Vector2 p3, Vector2 p4, float thick, Color color);
@@ -235,9 +235,9 @@ return {
         -- bool CheckCollisionPointLine(Vector2 point, Vector2 p1, Vector2 p2, int threshold);
         CheckCollisionPointLine = fn(bool, { Vector2, Vector2, Vector2, int }),
         -- bool CheckCollisionPointPoly(Vector2 point, const Vector2 *points, int pointCount);
-        CheckCollisionPointPoly = fn(bool, { Vector2, ffi.types.pointer, int }),
+        CheckCollisionPointPoly = fn(bool, { Vector2, c.types.pointer, int }),
         -- bool CheckCollisionLines(Vector2 startPos1, Vector2 endPos1, Vector2 startPos2, Vector2 endPos2, Vector2 *collisionPoint);
-        CheckCollisionLines = fn(bool, { Vector2, Vector2, Vector2, Vector2, ffi.types.pointer }),
+        CheckCollisionLines = fn(bool, { Vector2, Vector2, Vector2, Vector2, c.types.pointer }),
         -- Rectangle GetCollisionRec(Rectangle rec1, Rectangle rec2);
         GetCollisionRec = fn(Rectangle, { Rectangle, Rectangle }),
     }

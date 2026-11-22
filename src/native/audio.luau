@@ -2,23 +2,23 @@
 --!optimize 2
 --!native
 
-local ffi = zune.ffi;
+local c = zune.c;
 
 local raylib = require("./raylib");
 
 local structs = raylib.structs;
 
-local void = ffi.types.void;
-local int = ffi.types.i32;
-local uint = ffi.types.u32;
-local bool = ffi.types.u8;
-local float = ffi.types.float;
-local cstring = ffi.types.pointer;
+local void = c.types.void;
+local int = c.types.int32;
+local uint = c.types.uint32;
+local bool = c.types.uint8;
+local float = c.types.float;
+local cstring = c.types.pointer;
 type int = number;
 type uint = number;
 type bool = number;
 type float = number;
-type cstring = string | buffer | FFIPointer;
+type cstring = string | buffer | CPointer;
 
 local Wave = structs.Wave;
 local Sound = structs.Sound;
@@ -43,13 +43,13 @@ export type Fns = {
     SetMasterVolume: (volume: float) -> (),
     GetMasterVolume: () -> float,
     LoadWave: (fileName: cstring) -> Wave,
-    LoadWaveFromMemory: (fileType: cstring, fileData: FFIPointer, dataSize: int) -> Wave,
+    LoadWaveFromMemory: (fileType: cstring, fileData: CPointer, dataSize: int) -> Wave,
     IsWaveValid: (wave: Wave) -> bool,
     LoadSound: (fileName: cstring) -> Sound,
     LoadSoundFromWave: (wave: Wave) -> Sound,
     LoadSoundAlias: (source: Sound) -> Sound,
     IsSoundValid: (sound: Sound) -> bool,
-    UpdateSound: (sound: Sound, data: FFIPointer, sampleCount: int) -> (),
+    UpdateSound: (sound: Sound, data: CPointer, sampleCount: int) -> (),
     UnloadWave: (wave: Wave) -> (),
     UnloadSound: (sound: Sound) -> (),
     UnloadSoundAlias: (alias: Sound) -> (),
@@ -64,12 +64,12 @@ export type Fns = {
     SetSoundPitch: (sound: Sound, pitch: float) -> (),
     SetSoundPan: (sound: Sound, pan: float) -> (),
     WaveCopy: (wave: Wave) -> Wave,
-    WaveCrop: (wave: FFIPointer, initFrame: int, finalFrame: int) -> (),
-    WaveFormat: (wave: FFIPointer, sampleRate: int, sampleSize: int, channels: int) -> (),
-    LoadWaveSamples: (wave: Wave) -> FFIPointer,
-    UnloadWaveSamples: (samples: FFIPointer) -> (),
+    WaveCrop: (wave: CPointer, initFrame: int, finalFrame: int) -> (),
+    WaveFormat: (wave: CPointer, sampleRate: int, sampleSize: int, channels: int) -> (),
+    LoadWaveSamples: (wave: Wave) -> CPointer,
+    UnloadWaveSamples: (samples: CPointer) -> (),
     LoadMusicStream: (fileName: cstring) -> Music,
-    LoadMusicStreamFromMemory: (fileType: cstring, data: FFIPointer, dataSize: int) -> Music,
+    LoadMusicStreamFromMemory: (fileType: cstring, data: CPointer, dataSize: int) -> Music,
     IsMusicValid: (music: Music) -> bool,
     UnloadMusicStream: (music: Music) -> (),
     PlayMusicStream: (music: Music) -> (),
@@ -87,7 +87,7 @@ export type Fns = {
     LoadAudioStream: (sampleRate: uint, sampleSize: uint, channels: uint) -> AudioStream,
     IsAudioStreamValid: (stream: AudioStream) -> bool,
     UnloadAudioStream: (stream: AudioStream) -> (),
-    UpdateAudioStream: (stream: AudioStream, data: FFIPointer, frameCount: int) -> (),
+    UpdateAudioStream: (stream: AudioStream, data: CPointer, frameCount: int) -> (),
     IsAudioStreamProcessed: (stream: AudioStream) -> bool,
     PlayAudioStream: (stream: AudioStream) -> (),
     PauseAudioStream: (stream: AudioStream) -> (),
@@ -98,11 +98,11 @@ export type Fns = {
     SetAudioStreamPitch: (stream: AudioStream, pitch: float) -> (),
     SetAudioStreamPan: (stream: AudioStream, pan: float) -> (),
     SetAudioStreamBufferSizeDefault: (size: int) -> (),
-    SetAudioStreamCallback: (stream: AudioStream, callback: FFIPointer) -> (),
-    AttachAudioStreamProcessor: (stream: AudioStream, processor: FFIPointer) -> (),
-    DetachAudioStreamProcessor: (stream: AudioStream, processor: FFIPointer) -> (),
-    AttachAudioMixedProcessor: (processor: FFIPointer) -> (),
-    DetachAudioMixedProcessor: (processor: FFIPointer) -> (),
+    SetAudioStreamCallback: (stream: AudioStream, callback: CPointer) -> (),
+    AttachAudioStreamProcessor: (stream: AudioStream, processor: CPointer) -> (),
+    DetachAudioStreamProcessor: (stream: AudioStream, processor: CPointer) -> (),
+    AttachAudioMixedProcessor: (processor: CPointer) -> (),
+    DetachAudioMixedProcessor: (processor: CPointer) -> (),
 };
 
 return {
@@ -120,7 +120,7 @@ return {
         -- Wave LoadWave(const char *fileName);
         LoadWave = fn(Wave, { cstring }),
         -- Wave LoadWaveFromMemory(const char *fileType, const unsigned char *fileData, int dataSize);
-        LoadWaveFromMemory = fn(Wave, { cstring, ffi.types.pointer, int }),
+        LoadWaveFromMemory = fn(Wave, { cstring, c.types.pointer, int }),
         -- bool IsWaveValid(Wave wave);
         IsWaveValid = fn(bool, { Wave }),
         -- Sound LoadSound(const char *fileName);
@@ -132,7 +132,7 @@ return {
         -- bool IsSoundValid(Sound sound);
         IsSoundValid = fn(bool, { Sound }),
         -- void UpdateSound(Sound sound, const void *data, int sampleCount);
-        UpdateSound = fn(void, { Sound, ffi.types.pointer, int }),
+        UpdateSound = fn(void, { Sound, c.types.pointer, int }),
         -- void UnloadWave(Wave wave);
         UnloadWave = fn(void, { Wave }),
         -- void UnloadSound(Sound sound);
@@ -162,17 +162,17 @@ return {
         -- Wave WaveCopy(Wave wave);
         WaveCopy = fn(Wave, { Wave }),
         -- void WaveCrop(Wave *wave, int initFrame, int finalFrame);
-        WaveCrop = fn(void, { ffi.types.pointer, int, int }),
+        WaveCrop = fn(void, { c.types.pointer, int, int }),
         -- void WaveFormat(Wave *wave, int sampleRate, int sampleSize, int channels);
-        WaveFormat = fn(void, { ffi.types.pointer, int, int, int }),
+        WaveFormat = fn(void, { c.types.pointer, int, int, int }),
         -- float *LoadWaveSamples(Wave wave);
-        LoadWaveSamples = fn(ffi.types.pointer, { Wave }),
+        LoadWaveSamples = fn(c.types.pointer, { Wave }),
         -- void UnloadWaveSamples(float *samples);
-        UnloadWaveSamples = fn(void, { ffi.types.pointer }),
+        UnloadWaveSamples = fn(void, { c.types.pointer }),
         -- Music LoadMusicStream(const char *fileName);
         LoadMusicStream = fn(Music, { cstring }),
         -- Music LoadMusicStreamFromMemory(const char *fileType, const unsigned char *data, int dataSize);
-        LoadMusicStreamFromMemory = fn(Music, { cstring, ffi.types.pointer, int }),
+        LoadMusicStreamFromMemory = fn(Music, { cstring, c.types.pointer, int }),
         -- bool IsMusicValid(Music music);
         IsMusicValid = fn(bool, { Music }),
         -- void UnloadMusicStream(Music music);
@@ -208,7 +208,7 @@ return {
         -- void UnloadAudioStream(AudioStream stream);
         UnloadAudioStream = fn(void, { AudioStream }),
         -- void UpdateAudioStream(AudioStream stream, const void *data, int frameCount);
-        UpdateAudioStream = fn(void, { AudioStream, ffi.types.pointer, int }),
+        UpdateAudioStream = fn(void, { AudioStream, c.types.pointer, int }),
         -- bool IsAudioStreamProcessed(AudioStream stream);
         IsAudioStreamProcessed = fn(bool, { AudioStream }),
         -- void PlayAudioStream(AudioStream stream);
@@ -230,14 +230,14 @@ return {
         -- void SetAudioStreamBufferSizeDefault(int size);
         SetAudioStreamBufferSizeDefault = fn(void, { int }),
         -- void SetAudioStreamCallback(AudioStream stream, AudioCallback callback);
-        SetAudioStreamCallback = fn(void, { AudioStream, ffi.types.pointer }),
+        SetAudioStreamCallback = fn(void, { AudioStream, c.types.pointer }),
         -- void AttachAudioStreamProcessor(AudioStream stream, AudioCallback processor);
-        AttachAudioStreamProcessor = fn(void, { AudioStream, ffi.types.pointer }),
+        AttachAudioStreamProcessor = fn(void, { AudioStream, c.types.pointer }),
         -- void DetachAudioStreamProcessor(AudioStream stream, AudioCallback processor);
-        DetachAudioStreamProcessor = fn(void, { AudioStream, ffi.types.pointer }),
+        DetachAudioStreamProcessor = fn(void, { AudioStream, c.types.pointer }),
         -- void AttachAudioMixedProcessor(AudioCallback processor);
-        AttachAudioMixedProcessor = fn(void, { ffi.types.pointer }),
+        AttachAudioMixedProcessor = fn(void, { c.types.pointer }),
         -- void DetachAudioMixedProcessor(AudioCallback processor);
-        DetachAudioMixedProcessor = fn(void, { ffi.types.pointer }),
+        DetachAudioMixedProcessor = fn(void, { c.types.pointer }),
     }
 }

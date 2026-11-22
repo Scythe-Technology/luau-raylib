@@ -2,23 +2,23 @@
 --!optimize 2
 --!native
 
-local ffi = zune.ffi;
+local c = zune.c;
 
 local raylib = require("./raylib");
 
 local structs = raylib.structs;
 
-local void = ffi.types.void;
-local int = ffi.types.i32;
-local uint = ffi.types.u32;
-local bool = ffi.types.u8;
-local float = ffi.types.float;
-local cstring = ffi.types.pointer;
+local void = c.types.void;
+local int = c.types.int32;
+local uint = c.types.uint32;
+local bool = c.types.uint8;
+local float = c.types.float;
+local cstring = c.types.pointer;
 type int = number;
 type uint = number;
 type bool = number;
 type float = number;
-type cstring = string | buffer | FFIPointer;
+type cstring = string | buffer | CPointer;
 
 local Vector2 = structs.Vector2;
 local Vector3 = structs.Vector3;
@@ -53,15 +53,15 @@ end
 export type Fns = {
     LoadImage: (fileName: cstring) -> Image,
     LoadImageRaw: (fileName: cstring, width: int, height: int, format: int, headerSize: int) -> Image,
-    LoadImageAnim: (fileName: cstring, frames: FFIPointer) -> Image,
-    LoadImageAnimFromMemory: (fileType: cstring, fileData: FFIPointer, dataSize: int, frames: FFIPointer) -> Image,
-    LoadImageFromMemory: (fileType: cstring, fileData: FFIPointer, dataSize: int) -> Image,
+    LoadImageAnim: (fileName: cstring, frames: CPointer) -> Image,
+    LoadImageAnimFromMemory: (fileType: cstring, fileData: CPointer, dataSize: int, frames: CPointer) -> Image,
+    LoadImageFromMemory: (fileType: cstring, fileData: CPointer, dataSize: int) -> Image,
     LoadImageFromTexture: (texture: Texture2D) -> Image,
     LoadImageFromScreen: () -> Image,
     IsImageValid: (image: Image) -> bool,
     UnloadImage: (image: Image) -> (),
     ExportImage: (image: Image, fileName: cstring) -> bool,
-    ExportImageToMemory: (image: Image, fileType: cstring, fileSize: FFIPointer) -> FFIPointer,
+    ExportImageToMemory: (image: Image, fileType: cstring, fileSize: CPointer) -> CPointer,
     ExportImageAsCode: (image: Image, fileName: cstring) -> bool,
     GenImageColor: (width: int, height: int, color: Color) -> Image,
     GenImageGradientLinear: (width: int, height: int, direction: int, start: Color, endColor: Color) -> Image,
@@ -77,59 +77,59 @@ export type Fns = {
     ImageFromChannel: (image: Image, selectedChannel: int) -> Image,
     ImageText: (text: cstring, fontSize: int, color: Color) -> Image,
     ImageTextEx: (font: Font, text: cstring, fontSize: float, spacing: float, tint: Color) -> Image,
-    ImageFormat: (image: FFIPointer, newFormat: int) -> (),
-    ImageToPOT: (image: FFIPointer, fill: Color) -> (),
-    ImageCrop: (image: FFIPointer, crop: Rectangle) -> (),
-    ImageAlphaCrop: (image: FFIPointer, threshold: float) -> (),
-    ImageAlphaClear: (image: FFIPointer, color: Color, threshold: float) -> (),
-    ImageAlphaMask: (image: FFIPointer, alphaMask: Image) -> (),
-    ImageAlphaPremultiply: (image: FFIPointer) -> (),
-    ImageBlurGaussian: (image: FFIPointer, blurSize: int) -> (),
-    ImageKernelConvolution: (image: FFIPointer, kernel: FFIPointer, kernelSize: int) -> (),
-    ImageResize: (image: FFIPointer, newWidth: int, newHeight: int) -> (),
-    ImageResizeNN: (image: FFIPointer, newWidth: int, newHeight: int) -> (),
-    ImageResizeCanvas: (image: FFIPointer, newWidth: int, newHeight: int, offsetX: int, offsetY: int, fill: Color) -> (),
-    ImageMipmaps: (image: FFIPointer) -> (),
-    ImageDither: (image: FFIPointer, rBpp: int, gBpp: int, bBpp: int, aBpp: int) -> (),
-    ImageFlipVertical: (image: FFIPointer) -> (),
-    ImageFlipHorizontal: (image: FFIPointer) -> (),
-    ImageRotate: (image: FFIPointer, degrees: int) -> (),
-    ImageRotateCW: (image: FFIPointer) -> (),
-    ImageRotateCCW: (image: FFIPointer) -> (),
-    ImageColorTint: (image: FFIPointer, color: Color) -> (),
-    ImageColorInvert: (image: FFIPointer) -> (),
-    ImageColorGrayscale: (image: FFIPointer) -> (),
-    ImageColorContrast: (image: FFIPointer, contrast: float) -> (),
-    ImageColorBrightness: (image: FFIPointer, brightness: int) -> (),
-    ImageColorReplace: (image: FFIPointer, color: Color, replace: Color) -> (),
-    LoadImageColors: (image: Image) -> FFIPointer,
-    LoadImagePalette: (image: Image, maxPaletteSize: int, colorCount: FFIPointer) -> FFIPointer,
-    UnloadImageColors: (colors: FFIPointer) -> (),
-    UnloadImagePalette: (colors: FFIPointer) -> (),
+    ImageFormat: (image: CPointer, newFormat: int) -> (),
+    ImageToPOT: (image: CPointer, fill: Color) -> (),
+    ImageCrop: (image: CPointer, crop: Rectangle) -> (),
+    ImageAlphaCrop: (image: CPointer, threshold: float) -> (),
+    ImageAlphaClear: (image: CPointer, color: Color, threshold: float) -> (),
+    ImageAlphaMask: (image: CPointer, alphaMask: Image) -> (),
+    ImageAlphaPremultiply: (image: CPointer) -> (),
+    ImageBlurGaussian: (image: CPointer, blurSize: int) -> (),
+    ImageKernelConvolution: (image: CPointer, kernel: CPointer, kernelSize: int) -> (),
+    ImageResize: (image: CPointer, newWidth: int, newHeight: int) -> (),
+    ImageResizeNN: (image: CPointer, newWidth: int, newHeight: int) -> (),
+    ImageResizeCanvas: (image: CPointer, newWidth: int, newHeight: int, offsetX: int, offsetY: int, fill: Color) -> (),
+    ImageMipmaps: (image: CPointer) -> (),
+    ImageDither: (image: CPointer, rBpp: int, gBpp: int, bBpp: int, aBpp: int) -> (),
+    ImageFlipVertical: (image: CPointer) -> (),
+    ImageFlipHorizontal: (image: CPointer) -> (),
+    ImageRotate: (image: CPointer, degrees: int) -> (),
+    ImageRotateCW: (image: CPointer) -> (),
+    ImageRotateCCW: (image: CPointer) -> (),
+    ImageColorTint: (image: CPointer, color: Color) -> (),
+    ImageColorInvert: (image: CPointer) -> (),
+    ImageColorGrayscale: (image: CPointer) -> (),
+    ImageColorContrast: (image: CPointer, contrast: float) -> (),
+    ImageColorBrightness: (image: CPointer, brightness: int) -> (),
+    ImageColorReplace: (image: CPointer, color: Color, replace: Color) -> (),
+    LoadImageColors: (image: Image) -> CPointer,
+    LoadImagePalette: (image: Image, maxPaletteSize: int, colorCount: CPointer) -> CPointer,
+    UnloadImageColors: (colors: CPointer) -> (),
+    UnloadImagePalette: (colors: CPointer) -> (),
     GetImageAlphaBorder: (image: Image, threshold: float) -> Rectangle,
     GetImageColor: (image: Image, x: int, y: int) -> Color,
-    ImageClearBackground: (dst: FFIPointer, color: Color) -> (),
-    ImageDrawPixel: (dst: FFIPointer, posX: int, posY: int, color: Color) -> (),
-    ImageDrawPixelV: (dst: FFIPointer, position: Vector2, color: Color) -> (),
-    ImageDrawLine: (dst: FFIPointer, startPosX: int, startPosY: int, endPosX: int, endPosY: int, color: Color) -> (),
-    ImageDrawLineV: (dst: FFIPointer, start: Vector2, endPos: Vector2, color: Color) -> (),
-    ImageDrawLineEx: (dst: FFIPointer, start: Vector2, endPos: Vector2, thick: int, color: Color) -> (),
-    ImageDrawCircle: (dst: FFIPointer, centerX: int, centerY: int, radius: int, color: Color) -> (),
-    ImageDrawCircleV: (dst: FFIPointer, center: Vector2, radius: int, color: Color) -> (),
-    ImageDrawCircleLines: (dst: FFIPointer, centerX: int, centerY: int, radius: int, color: Color) -> (),
-    ImageDrawCircleLinesV: (dst: FFIPointer, center: Vector2, radius: int, color: Color) -> (),
-    ImageDrawRectangle: (dst: FFIPointer, posX: int, posY: int, width: int, height: int, color: Color) -> (),
-    ImageDrawRectangleV: (dst: FFIPointer, position: Vector2, size: Vector2, color: Color) -> (),
-    ImageDrawRectangleRec: (dst: FFIPointer, rec: Rectangle, color: Color) -> (),
-    ImageDrawRectangleLines: (dst: FFIPointer, rec: Rectangle, thick: int, color: Color) -> (),
-    ImageDrawTriangle: (dst: FFIPointer, v1: Vector2, v2: Vector2, v3: Vector2, color: Color) -> (),
-    ImageDrawTriangleEx: (dst: FFIPointer, v1: Vector2, v2: Vector2, v3: Vector2, c1: Color, c2: Color, c3: Color) -> (),
-    ImageDrawTriangleLines: (dst: FFIPointer, v1: Vector2, v2: Vector2, v3: Vector2, color: Color) -> (),
-    ImageDrawTriangleFan: (dst: FFIPointer, points: FFIPointer, pointCount: int, color: Color) -> (),
-    ImageDrawTriangleStrip: (dst: FFIPointer, points: FFIPointer, pointCount: int, color: Color) -> (),
-    ImageDraw: (dst: FFIPointer, src: Image, srcRec: Rectangle, dstRec: Rectangle, tint: Color) -> (),
-    ImageDrawText: (dst: FFIPointer, text: cstring, posX: int, posY: int, fontSize: int, color: Color) -> (),
-    ImageDrawTextEx: (dst: FFIPointer, font: Font, text: cstring, position: Vector2, fontSize: float, spacing: float, tint: Color) -> (),
+    ImageClearBackground: (dst: CPointer, color: Color) -> (),
+    ImageDrawPixel: (dst: CPointer, posX: int, posY: int, color: Color) -> (),
+    ImageDrawPixelV: (dst: CPointer, position: Vector2, color: Color) -> (),
+    ImageDrawLine: (dst: CPointer, startPosX: int, startPosY: int, endPosX: int, endPosY: int, color: Color) -> (),
+    ImageDrawLineV: (dst: CPointer, start: Vector2, endPos: Vector2, color: Color) -> (),
+    ImageDrawLineEx: (dst: CPointer, start: Vector2, endPos: Vector2, thick: int, color: Color) -> (),
+    ImageDrawCircle: (dst: CPointer, centerX: int, centerY: int, radius: int, color: Color) -> (),
+    ImageDrawCircleV: (dst: CPointer, center: Vector2, radius: int, color: Color) -> (),
+    ImageDrawCircleLines: (dst: CPointer, centerX: int, centerY: int, radius: int, color: Color) -> (),
+    ImageDrawCircleLinesV: (dst: CPointer, center: Vector2, radius: int, color: Color) -> (),
+    ImageDrawRectangle: (dst: CPointer, posX: int, posY: int, width: int, height: int, color: Color) -> (),
+    ImageDrawRectangleV: (dst: CPointer, position: Vector2, size: Vector2, color: Color) -> (),
+    ImageDrawRectangleRec: (dst: CPointer, rec: Rectangle, color: Color) -> (),
+    ImageDrawRectangleLines: (dst: CPointer, rec: Rectangle, thick: int, color: Color) -> (),
+    ImageDrawTriangle: (dst: CPointer, v1: Vector2, v2: Vector2, v3: Vector2, color: Color) -> (),
+    ImageDrawTriangleEx: (dst: CPointer, v1: Vector2, v2: Vector2, v3: Vector2, c1: Color, c2: Color, c3: Color) -> (),
+    ImageDrawTriangleLines: (dst: CPointer, v1: Vector2, v2: Vector2, v3: Vector2, color: Color) -> (),
+    ImageDrawTriangleFan: (dst: CPointer, points: CPointer, pointCount: int, color: Color) -> (),
+    ImageDrawTriangleStrip: (dst: CPointer, points: CPointer, pointCount: int, color: Color) -> (),
+    ImageDraw: (dst: CPointer, src: Image, srcRec: Rectangle, dstRec: Rectangle, tint: Color) -> (),
+    ImageDrawText: (dst: CPointer, text: cstring, posX: int, posY: int, fontSize: int, color: Color) -> (),
+    ImageDrawTextEx: (dst: CPointer, font: Font, text: cstring, position: Vector2, fontSize: float, spacing: float, tint: Color) -> (),
     LoadTexture: (fileName: cstring) -> Texture2D,
     LoadTextureFromImage: (image: Image) -> Texture2D,
     LoadTextureCubemap: (image: Image, layout: int) -> TextureCubemap,
@@ -138,9 +138,9 @@ export type Fns = {
     UnloadTexture: (texture: Texture2D) -> (),
     IsRenderTextureValid: (target: RenderTexture2D) -> bool,
     UnloadRenderTexture: (target: RenderTexture2D) -> (),
-    UpdateTexture: (texture: Texture2D, pixels: FFIPointer) -> (),
-    UpdateTextureRec: (texture: Texture2D, rec: Rectangle, pixels: FFIPointer) -> (),
-    GenTextureMipmaps: (texture: FFIPointer) -> (),
+    UpdateTexture: (texture: Texture2D, pixels: CPointer) -> (),
+    UpdateTextureRec: (texture: Texture2D, rec: Rectangle, pixels: CPointer) -> (),
+    GenTextureMipmaps: (texture: CPointer) -> (),
     SetTextureFilter: (texture: Texture2D, filter: int) -> (),
     SetTextureWrap: (texture: Texture2D, wrap: int) -> (),
     DrawTexture: (texture: Texture2D, posX: int, posY: int, tint: Color) -> (),
@@ -163,8 +163,8 @@ export type Fns = {
     ColorAlphaBlend: (dst: Color, src: Color, tint: Color) -> Color,
     ColorLerp: (color1: Color, color2: Color, factor: float) -> Color,
     GetColor: (hexValue: uint) -> Color,
-    GetPixelColor: (srcPtr: FFIPointer, format: int) -> Color,
-    SetPixelColor: (dstPtr: FFIPointer, color: Color, format: int) -> (),
+    GetPixelColor: (srcPtr: CPointer, format: int) -> Color,
+    SetPixelColor: (dstPtr: CPointer, color: Color, format: int) -> (),
     GetPixelDataSize: (width: int, height: int, format: int) -> int,
 };
 
@@ -175,11 +175,11 @@ return {
         -- Image LoadImageRaw(const char *fileName, int width, int height, int format, int headerSize);
         LoadImageRaw = fn(Image, {cstring, int, int, int, int}),
         -- Image LoadImageAnim(const char *fileName, int *frames);
-        LoadImageAnim = fn(Image, {cstring, ffi.types.pointer}),
+        LoadImageAnim = fn(Image, {cstring, c.types.pointer}),
         -- Image LoadImageAnimFromMemory(const char *fileType, const unsigned char *fileData, int dataSize, int *frames);
-        LoadImageAnimFromMemory = fn(Image, {cstring, ffi.types.pointer, int, ffi.types.pointer}),
+        LoadImageAnimFromMemory = fn(Image, {cstring, c.types.pointer, int, c.types.pointer}),
         -- Image LoadImageFromMemory(const char *fileType, const unsigned char *fileData, int dataSize);
-        LoadImageFromMemory = fn(Image, {cstring, ffi.types.pointer, int}),
+        LoadImageFromMemory = fn(Image, {cstring, c.types.pointer, int}),
         -- Image LoadImageFromTexture(Texture2D texture);
         LoadImageFromTexture = fn(Image, {Texture2D}),
         -- Image LoadImageFromScreen(void);
@@ -191,7 +191,7 @@ return {
         -- bool ExportImage(Image image, const char *fileName);
         ExportImage = fn(bool, {Image, cstring}),
         -- unsigned char *ExportImageToMemory(Image image, const char *fileType, int *fileSize);
-        ExportImageToMemory = fn(ffi.types.pointer, {Image, cstring, ffi.types.pointer}),
+        ExportImageToMemory = fn(c.types.pointer, {Image, cstring, c.types.pointer}),
         -- bool ExportImageAsCode(Image image, const char *fileName);
         ExportImageAsCode = fn(bool, {Image, cstring}),
 
@@ -225,112 +225,112 @@ return {
         -- Image ImageTextEx(Font font, const char *text, float fontSize, float spacing, Color tint);
         ImageTextEx = fn(Image, {Font, cstring, float, float, Color}),
         -- void ImageFormat(Image *image, int newFormat);
-        ImageFormat = fn(void, {ffi.types.pointer, int}),
+        ImageFormat = fn(void, {c.types.pointer, int}),
         -- void ImageToPOT(Image *image, Color fill);
-        ImageToPOT = fn(void, {ffi.types.pointer, Color}),
+        ImageToPOT = fn(void, {c.types.pointer, Color}),
         -- void ImageCrop(Image *image, Rectangle crop);
-        ImageCrop = fn(void, {ffi.types.pointer, Rectangle}),
+        ImageCrop = fn(void, {c.types.pointer, Rectangle}),
         -- void ImageAlphaCrop(Image *image, float threshold);
-        ImageAlphaCrop = fn(void, {ffi.types.pointer, float}),
+        ImageAlphaCrop = fn(void, {c.types.pointer, float}),
         -- void ImageAlphaClear(Image *image, Color color, float threshold);
-        ImageAlphaClear = fn(void, {ffi.types.pointer, Color, float}),
+        ImageAlphaClear = fn(void, {c.types.pointer, Color, float}),
         -- void ImageAlphaMask(Image *image, Image alphaMask);
-        ImageAlphaMask = fn(void, {ffi.types.pointer, Image}),
+        ImageAlphaMask = fn(void, {c.types.pointer, Image}),
         -- void ImageAlphaPremultiply(Image *image);
-        ImageAlphaPremultiply = fn(void, {ffi.types.pointer}),
+        ImageAlphaPremultiply = fn(void, {c.types.pointer}),
         -- void ImageBlurGaussian(Image *image, int blurSize);
-        ImageBlurGaussian = fn(void, {ffi.types.pointer, int}),
+        ImageBlurGaussian = fn(void, {c.types.pointer, int}),
         -- void ImageKernelConvolution(Image *image, const float *kernel, int kernelSize);
-        ImageKernelConvolution = fn(void, {ffi.types.pointer, ffi.types.pointer, int}),
+        ImageKernelConvolution = fn(void, {c.types.pointer, c.types.pointer, int}),
         -- void ImageResize(Image *image, int newWidth, int newHeight);
-        ImageResize = fn(void, {ffi.types.pointer, int, int}),
+        ImageResize = fn(void, {c.types.pointer, int, int}),
         -- void ImageResizeNN(Image *image, int newWidth,int newHeight);
-        ImageResizeNN = fn(void, {ffi.types.pointer, int, int}),
+        ImageResizeNN = fn(void, {c.types.pointer, int, int}),
         -- void ImageResizeCanvas(Image *image, int newWidth, int newHeight, int offsetX, int offsetY, Color fill);
-        ImageResizeCanvas = fn(void, {ffi.types.pointer, int, int, int, int, Color}),
+        ImageResizeCanvas = fn(void, {c.types.pointer, int, int, int, int, Color}),
         -- void ImageMipmaps(Image *image);
-        ImageMipmaps = fn(void, {ffi.types.pointer}),
+        ImageMipmaps = fn(void, {c.types.pointer}),
         -- void ImageDither(Image *image, int rBpp, int gBpp, int bBpp, int aBpp);
-        ImageDither = fn(void, {ffi.types.pointer, int, int, int, int}),
+        ImageDither = fn(void, {c.types.pointer, int, int, int, int}),
         -- void ImageFlipVertical(Image *image);
-        ImageFlipVertical = fn(void, {ffi.types.pointer}),
+        ImageFlipVertical = fn(void, {c.types.pointer}),
         -- void ImageFlipHorizontal(Image *image);
-        ImageFlipHorizontal = fn(void, {ffi.types.pointer}),
+        ImageFlipHorizontal = fn(void, {c.types.pointer}),
         -- void ImageRotate(Image *image, int degrees);
-        ImageRotate = fn(void, {ffi.types.pointer, int}),
+        ImageRotate = fn(void, {c.types.pointer, int}),
         -- void ImageRotateCW(Image *image);
-        ImageRotateCW = fn(void, {ffi.types.pointer}),
+        ImageRotateCW = fn(void, {c.types.pointer}),
         -- void ImageRotateCCW(Image *image);
-        ImageRotateCCW = fn(void, {ffi.types.pointer}),
+        ImageRotateCCW = fn(void, {c.types.pointer}),
         -- void ImageColorTint(Image *image, Color color);
-        ImageColorTint = fn(void, {ffi.types.pointer, Color}),
+        ImageColorTint = fn(void, {c.types.pointer, Color}),
         -- void ImageColorInvert(Image *image);
-        ImageColorInvert = fn(void, {ffi.types.pointer}),
+        ImageColorInvert = fn(void, {c.types.pointer}),
         -- void ImageColorGrayscale(Image *image);
-        ImageColorGrayscale = fn(void, {ffi.types.pointer}),
+        ImageColorGrayscale = fn(void, {c.types.pointer}),
         -- void ImageColorContrast(Image *image, float contrast);
-        ImageColorContrast = fn(void, {ffi.types.pointer, float}),
+        ImageColorContrast = fn(void, {c.types.pointer, float}),
         -- void ImageColorBrightness(Image *image, int brightness);
-        ImageColorBrightness = fn(void, {ffi.types.pointer, int}),
+        ImageColorBrightness = fn(void, {c.types.pointer, int}),
         -- void ImageColorReplace(Image *image, Color color, Color replace);
-        ImageColorReplace = fn(void, {ffi.types.pointer, Color, Color}),
+        ImageColorReplace = fn(void, {c.types.pointer, Color, Color}),
         -- Color *LoadImageColors(Image image);
-        LoadImageColors = fn(ffi.types.pointer, {Image}),
+        LoadImageColors = fn(c.types.pointer, {Image}),
         -- Color *LoadImagePalette(Image image, int maxPaletteSize, int *colorCount);
-        LoadImagePalette = fn(ffi.types.pointer, {Image, int, ffi.types.pointer}),
+        LoadImagePalette = fn(c.types.pointer, {Image, int, c.types.pointer}),
         -- void UnloadImageColors(Color *colors);
-        UnloadImageColors = fn(void, {ffi.types.pointer}),
+        UnloadImageColors = fn(void, {c.types.pointer}),
         -- void UnloadImagePalette(Color *colors);
-        UnloadImagePalette = fn(void, {ffi.types.pointer}),
+        UnloadImagePalette = fn(void, {c.types.pointer}),
         -- Rectangle GetImageAlphaBorder(Image image, float threshold);
         GetImageAlphaBorder = fn(Rectangle, {Image, float}),
         -- Color GetImageColor(Image image, int x, int y);
         GetImageColor = fn(Color, {Image, int, int}),
 
         -- void ImageClearBackground(Image *dst, Color color);
-        ImageClearBackground = fn(void, {ffi.types.pointer, Color}),
+        ImageClearBackground = fn(void, {c.types.pointer, Color}),
         -- void ImageDrawPixel(Image *dst, int posX, int posY, Color color);
-        ImageDrawPixel = fn(void, {ffi.types.pointer, int, int, Color}),
+        ImageDrawPixel = fn(void, {c.types.pointer, int, int, Color}),
         -- void ImageDrawPixelV(Image *dst, Vector2 position, Color color);
-        ImageDrawPixelV = fn(void, {ffi.types.pointer, Vector2, Color}),
+        ImageDrawPixelV = fn(void, {c.types.pointer, Vector2, Color}),
         -- void ImageDrawLine(Image *dst, int startPosX, int startPosY, int endPosX, int endPosY, Color color);
-        ImageDrawLine = fn(void, {ffi.types.pointer, int, int, int, int, Color}),
+        ImageDrawLine = fn(void, {c.types.pointer, int, int, int, int, Color}),
         -- void ImageDrawLineV(Image *dst, Vector2 start, Vector2 end, Color color);
-        ImageDrawLineV = fn(void, {ffi.types.pointer, Vector2, Vector2, Color}),
+        ImageDrawLineV = fn(void, {c.types.pointer, Vector2, Vector2, Color}),
         -- void ImageDrawLineEx(Image *dst, Vector2 start, Vector2 end, int thick, Color color);
-        ImageDrawLineEx = fn(void, {ffi.types.pointer, Vector2, Vector2, int, Color}),
+        ImageDrawLineEx = fn(void, {c.types.pointer, Vector2, Vector2, int, Color}),
         -- void ImageDrawCircle(Image *dst, int centerX, int centerY, int radius, Color color);
-        ImageDrawCircle = fn(void, {ffi.types.pointer, int, int, int, Color}),
+        ImageDrawCircle = fn(void, {c.types.pointer, int, int, int, Color}),
         -- void ImageDrawCircleV(Image *dst, Vector2 center, int radius, Color color);
-        ImageDrawCircleV = fn(void, {ffi.types.pointer, Vector2, int, Color}),
+        ImageDrawCircleV = fn(void, {c.types.pointer, Vector2, int, Color}),
         -- void ImageDrawCircleLines(Image *dst, int centerX, int centerY, int radius, Color color);
-        ImageDrawCircleLines = fn(void, {ffi.types.pointer, int, int, int, Color}),
+        ImageDrawCircleLines = fn(void, {c.types.pointer, int, int, int, Color}),
         -- void ImageDrawCircleLinesV(Image *dst, Vector2 center, int radius, Color color);
-        ImageDrawCircleLinesV = fn(void, {ffi.types.pointer, Vector2, int, Color}),
+        ImageDrawCircleLinesV = fn(void, {c.types.pointer, Vector2, int, Color}),
         -- void ImageDrawRectangle(Image *dst, int posX, int posY, int width, int height, Color color);
-        ImageDrawRectangle = fn(void, {ffi.types.pointer, int, int, int, int, Color}),
+        ImageDrawRectangle = fn(void, {c.types.pointer, int, int, int, int, Color}),
         -- void ImageDrawRectangleV(Image *dst, Vector2 position, Vector2 size, Color color);
-        ImageDrawRectangleV = fn(void, {ffi.types.pointer, Vector2, Vector2, Color}),
+        ImageDrawRectangleV = fn(void, {c.types.pointer, Vector2, Vector2, Color}),
         -- void ImageDrawRectangleRec(Image *dst, Rectangle rec, Color color);
-        ImageDrawRectangleRec = fn(void, {ffi.types.pointer, Rectangle, Color}),
+        ImageDrawRectangleRec = fn(void, {c.types.pointer, Rectangle, Color}),
         -- void ImageDrawRectangleLines(Image *dst, Rectangle rec, int thick, Color color);
-        ImageDrawRectangleLines = fn(void, {ffi.types.pointer, Rectangle, int, Color}),
+        ImageDrawRectangleLines = fn(void, {c.types.pointer, Rectangle, int, Color}),
         -- void ImageDrawTriangle(Image *dst, Vector2 v1, Vector2 v2, Vector2 v3, Color color);
-        ImageDrawTriangle = fn(void, {ffi.types.pointer, Vector2, Vector2, Vector2, Color}),
+        ImageDrawTriangle = fn(void, {c.types.pointer, Vector2, Vector2, Vector2, Color}),
         -- void ImageDrawTriangleEx(Image *dst, Vector2 v1, Vector2 v2, Vector2 v3, Color c1, Color c2, Color c3);
-        ImageDrawTriangleEx = fn(void, {ffi.types.pointer, Vector2, Vector2, Vector2, Color, Color, Color}),
+        ImageDrawTriangleEx = fn(void, {c.types.pointer, Vector2, Vector2, Vector2, Color, Color, Color}),
         -- void ImageDrawTriangleLines(Image *dst, Vector2 v1, Vector2 v2, Vector2 v3, Color color);
-        ImageDrawTriangleLines = fn(void, {ffi.types.pointer, Vector2, Vector2, Vector2, Color}),
+        ImageDrawTriangleLines = fn(void, {c.types.pointer, Vector2, Vector2, Vector2, Color}),
         -- void ImageDrawTriangleFan(Image *dst, Vector2 *points, int pointCount, Color color);
-        ImageDrawTriangleFan = fn(void, {ffi.types.pointer, ffi.types.pointer, int, Color}),
+        ImageDrawTriangleFan = fn(void, {c.types.pointer, c.types.pointer, int, Color}),
         -- void ImageDrawTriangleStrip(Image *dst, Vector2 *points, int pointCount, Color color);
-        ImageDrawTriangleStrip = fn(void, {ffi.types.pointer, ffi.types.pointer, int, Color}),
+        ImageDrawTriangleStrip = fn(void, {c.types.pointer, c.types.pointer, int, Color}),
         -- void ImageDraw(Image *dst, Image src, Rectangle srcRec, Rectangle dstRec, Color tint);
-        ImageDraw = fn(void, {ffi.types.pointer, Image, Rectangle, Rectangle, Color}),
+        ImageDraw = fn(void, {c.types.pointer, Image, Rectangle, Rectangle, Color}),
         -- void ImageDrawText(Image *dst, const char *text, int posX, int posY, int fontSize, Color color);
-        ImageDrawText = fn(void, {ffi.types.pointer, cstring, int, int, int, Color}),
+        ImageDrawText = fn(void, {c.types.pointer, cstring, int, int, int, Color}),
         -- void ImageDrawTextEx(Image *dst, Font font, const char *text, Vector2 position, float fontSize, float spacing, Color tint);
-        ImageDrawTextEx = fn(void, {ffi.types.pointer, Font, cstring, Vector2, float, float, Color}),
+        ImageDrawTextEx = fn(void, {c.types.pointer, Font, cstring, Vector2, float, float, Color}),
 
         -- Texture2D LoadTexture(const char *fileName);
         LoadTexture = fn(Texture2D, {cstring}),
@@ -349,12 +349,12 @@ return {
         -- void UnloadRenderTexture(RenderTexture2D target);
         UnloadRenderTexture = fn(void, {RenderTexture2D}),
         -- void UpdateTexture(Texture2D texture, const void *pixels);
-        UpdateTexture = fn(void, {Texture2D, ffi.types.pointer}),
+        UpdateTexture = fn(void, {Texture2D, c.types.pointer}),
         -- void UpdateTextureRec(Texture2D texture, Rectangle rec, const void *pixels);
-        UpdateTextureRec = fn(void, {Texture2D, Rectangle, ffi.types.pointer}),
+        UpdateTextureRec = fn(void, {Texture2D, Rectangle, c.types.pointer}),
 
         -- void GenTextureMipmaps(Texture2D *texture);
-        GenTextureMipmaps = fn(void, {ffi.types.pointer}),
+        GenTextureMipmaps = fn(void, {c.types.pointer}),
         -- void SetTextureFilter(Texture2D texture, int filter);
         SetTextureFilter = fn(void, {Texture2D, int}),
         -- void SetTextureWrap(Texture2D texture, int wrap);
@@ -402,9 +402,9 @@ return {
         -- Color GetColor(unsigned int hexValue);
         GetColor = fn(Color, {uint}),
         -- Color GetPixelColor(void *srcPtr, int format);
-        GetPixelColor = fn(Color, {ffi.types.pointer, int}),
+        GetPixelColor = fn(Color, {c.types.pointer, int}),
         -- void SetPixelColor(void *dstPtr, Color color, int format);
-        SetPixelColor = fn(void, {ffi.types.pointer, Color, int}),
+        SetPixelColor = fn(void, {c.types.pointer, Color, int}),
         -- int GetPixelDataSize(int width, int height, int format);
         GetPixelDataSize = fn(int, {int, int, int}),
     }

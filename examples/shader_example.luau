@@ -1,15 +1,17 @@
+local c = zune.c
+
+local fs = require("@zune/fs")
+
 local raylib = require("@raylib")
 
-
-local lib = raylib.lib
 local const = raylib.const
-local ffi = zune.ffi
+local lib = raylib.lib
 
 local GetShaderLocation = lib.GetShaderLocation
 local SetShaderValue = lib.SetShaderValue
 
-local function float_ptr(value: number): FFIPointer
-    local ptr = ffi.create(ffi.types.float)
+local function float_ptr(value: number): CPointer
+    local ptr = c.create(c.types.float)
     ptr:writef32(0, value)
     return ptr
 end
@@ -53,7 +55,7 @@ local function main(): ()
     buffer.writei32(Texture, 4, 1000)
     buffer.writei32(Texture, 8, 600)
 
-    local Shader: raylib.Texture2D = lib.LoadShaderFromMemory(ffi.null,  zune.fs.readFile("examples/resources/wave.fs"))
+    local Shader: raylib.Texture2D = lib.LoadShaderFromMemory(c.null(), fs.readFile("examples/resources/wave.fs"))
     
     local secondsLoc: number = GetShaderLocation(Shader, "seconds")
     local freqXLoc: number = GetShaderLocation(Shader, "freqX")
@@ -83,7 +85,7 @@ local function main(): ()
     - We have to use the following:
 
     +]=]--
-    local screenSize: FFIPointer = ffi.create(ffi.types.float:array(2))
+    local screenSize: CPointer = c.create(c.types.float:array(2))
     screenSize:writef32(0, lib.GetScreenWidth())
     screenSize:writef32(4, lib.GetScreenHeight())
 

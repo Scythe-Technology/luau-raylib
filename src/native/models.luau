@@ -2,22 +2,22 @@
 --!optimize 2
 --!native
 
-local ffi = zune.ffi;
+local c = zune.c;
 
 local raylib = require("./raylib");
 
 local structs = raylib.structs;
 
-local void = ffi.types.void;
-local int = ffi.types.i32;
-local bool = ffi.types.u8;
-local float = ffi.types.float;
-local cstring = ffi.types.pointer;
+local void = c.types.void;
+local int = c.types.int32;
+local bool = c.types.uint8;
+local float = c.types.float;
+local cstring = c.types.pointer;
 type int = number;
 type uint = number;
 type bool = number;
 type float = number;
-type cstring = string | buffer | FFIPointer;
+type cstring = string | buffer | CPointer;
 
 local Vector2 = structs.Vector2;
 local Vector3 = structs.Vector3;
@@ -63,7 +63,7 @@ export type Fns = {
     DrawPoint3D: (position: Vector3, color: Color) -> (),
     DrawCircle3D: (center: Vector3, radius: float, rotationAxis: Vector3, rotationAngle: float, color: Color) -> (),
     DrawTriangle3D: (v1: Vector3, v2: Vector3, v3: Vector3, color: Color) -> (),
-    DrawTriangleStrip3D: (points: FFIPointer, pointCount: int, color: Color) -> (),
+    DrawTriangleStrip3D: (points: CPointer, pointCount: int, color: Color) -> (),
     DrawCube: (position: Vector3, width: float, height: float, length: float, color: Color) -> (),
     DrawCubeV: (position: Vector3, size: Vector3, color: Color) -> (),
     DrawCubeWires: (position: Vector3, width: float, height: float, length: float, color: Color) -> (),
@@ -92,16 +92,16 @@ export type Fns = {
     DrawModelPoints: (model: Model, position: Vector3, scale: float, tint: Color) -> (),
     DrawModelPointsEx: (model: Model, position: Vector3, rotationAxis: Vector3, rotationAngle: float, scale: Vector3, tint: Color) -> (),
     DrawBoundingBox: (box: BoundingBox, color: Color) -> (),
-    DrawBillboard: (camera: FFIPointer, texture: Texture2D, position: Vector3, scale: float, tint: Color) -> (),
-    DrawBillboardRec: (camera: FFIPointer, texture: Texture2D, source: Rectangle, position: Vector3, size: Vector2, tint: Color) -> (),
-    DrawBillboardPro: (camera: FFIPointer, texture: Texture2D, source: Rectangle, position: Vector3, up: Vector3, size: Vector2, origin: Vector2, rotation: float, tint: Color) -> (),
-    UploadMesh: (mesh: FFIPointer, dynamic: bool) -> (),
-    UpdateMeshBuffer: (mesh: Mesh, index: int, data: FFIPointer, dataSize: int, offset: int) -> (),
+    DrawBillboard: (camera: CPointer, texture: Texture2D, position: Vector3, scale: float, tint: Color) -> (),
+    DrawBillboardRec: (camera: CPointer, texture: Texture2D, source: Rectangle, position: Vector3, size: Vector2, tint: Color) -> (),
+    DrawBillboardPro: (camera: CPointer, texture: Texture2D, source: Rectangle, position: Vector3, up: Vector3, size: Vector2, origin: Vector2, rotation: float, tint: Color) -> (),
+    UploadMesh: (mesh: CPointer, dynamic: bool) -> (),
+    UpdateMeshBuffer: (mesh: Mesh, index: int, data: CPointer, dataSize: int, offset: int) -> (),
     UnloadMesh: (mesh: Mesh) -> (),
     DrawMesh: (mesh: Mesh, material: Material, transform: Matrix) -> (),
-    DrawMeshInstanced: (mesh: Mesh, material: Material, transforms: FFIPointer, instances: int) -> (),
+    DrawMeshInstanced: (mesh: Mesh, material: Material, transforms: CPointer, instances: int) -> (),
     GetMeshBoundingBox: (mesh: Mesh) -> BoundingBox,
-    GenMeshTangents: (mesh: FFIPointer) -> (),
+    GenMeshTangents: (mesh: CPointer) -> (),
     ExportMesh: (mesh: Mesh, fileName: cstring) -> bool,
     ExportMeshAsCode: (mesh: Mesh, fileName: cstring) -> bool,
     GenMeshPoly: (sides: int, radius: float) -> Mesh,
@@ -115,17 +115,17 @@ export type Fns = {
     GenMeshKnot: (radius: float, size: float, radSeg: int, sides: int) -> Mesh,
     GenMeshHeightmap: (heightmap: Image, size: Vector3) -> Mesh,
     GenMeshCubicmap: (cubicmap: Image, cubeSize: Vector3) -> Mesh,
-    LoadMaterials: (fileName: cstring, materialCount: FFIPointer) -> FFIPointer,
+    LoadMaterials: (fileName: cstring, materialCount: CPointer) -> CPointer,
     LoadMaterialDefault: () -> Material,
     IsMaterialValid: (material: Material) -> bool,
     UnloadMaterial: (material: Material) -> (),
-    SetMaterialTexture: (material: FFIPointer, mapType: int, texture: Texture2D) -> (),
-    SetModelMeshMaterial: (model: FFIPointer, meshId: int, materialId: int) -> (),
-    LoadModelAnimations: (fileName: cstring, animCount: FFIPointer) -> FFIPointer,
+    SetMaterialTexture: (material: CPointer, mapType: int, texture: Texture2D) -> (),
+    SetModelMeshMaterial: (model: CPointer, meshId: int, materialId: int) -> (),
+    LoadModelAnimations: (fileName: cstring, animCount: CPointer) -> CPointer,
     UpdateModelAnimation: (model: Model, anim: ModelAnimation, frame: int) -> (),
     UpdateModelAnimationBones: (model: Model, anim: ModelAnimation, frame: int) -> (),
     UnloadModelAnimation: (anim: ModelAnimation) -> (),
-    UnloadModelAnimations: (animations: FFIPointer, animCount: int) -> (),
+    UnloadModelAnimations: (animations: CPointer, animCount: int) -> (),
     IsModelAnimationValid: (model: Model, anim: ModelAnimation) -> bool,
     CheckCollisionSpheres: (center1: Vector3, radius1: float, center2: Vector3, radius2: float) -> bool,
     CheckCollisionBoxes: (box1: BoundingBox, box2: BoundingBox) -> bool,
@@ -148,7 +148,7 @@ return {
         -- void DrawTriangle3D(Vector3 v1, Vector3 v2, Vector3 v3, Color color);
         DrawTriangle3D = fn(void, { Vector3, Vector3, Vector3, Color }),
         -- void DrawTriangleStrip3D(const Vector3 *points, int pointCount, Color color);
-        DrawTriangleStrip3D = fn(void, { ffi.types.pointer, int, Color }),
+        DrawTriangleStrip3D = fn(void, { c.types.pointer, int, Color }),
         -- void DrawCube(Vector3 position, float width, float height, float length, Color color);
         DrawCube = fn(void, { Vector3, float, float, float, Color }),
         -- void DrawCubeV(Vector3 position, Vector3 size, Color color);
@@ -212,19 +212,19 @@ return {
         -- void DrawBillboardPro(Camera camera, Texture2D texture, Rectangle source, Vector3 position, Vector3 up, Vector2 size, Vector2 origin, float rotation, Color tint);
         DrawBillboardPro = fn(void, { raylib.ptrs.Camera, Texture2D, Rectangle, Vector3, Vector3, Vector2, Vector2, float, Color }),
         -- void UploadMesh(Mesh *mesh, bool dynamic);
-        UploadMesh = fn(void, { ffi.types.pointer, bool }),
+        UploadMesh = fn(void, { c.types.pointer, bool }),
         -- void UpdateMeshBuffer(Mesh mesh, int index, const void *data, int dataSize, int offset);
-        UpdateMeshBuffer = fn(void, { Mesh, int, ffi.types.pointer, int, int }),
+        UpdateMeshBuffer = fn(void, { Mesh, int, c.types.pointer, int, int }),
         -- void UnloadMesh(Mesh mesh);
         UnloadMesh = fn(void, { Mesh }),
         -- void DrawMesh(Mesh mesh, Material material, Matrix transform);
         DrawMesh = fn(void, { Mesh, Material, Matrix }),
         -- void DrawMeshInstanced(Mesh mesh, Material material, const Matrix *transforms, int instances);
-        DrawMeshInstanced = fn(void, { Mesh, Material, ffi.types.pointer, int }),
+        DrawMeshInstanced = fn(void, { Mesh, Material, c.types.pointer, int }),
         -- BoundingBox GetMeshBoundingBox(Mesh mesh);
         GetMeshBoundingBox = fn(BoundingBox, { Mesh }),
         -- void GenMeshTangents(Mesh *mesh);
-        GenMeshTangents = fn(void, { ffi.types.pointer }),
+        GenMeshTangents = fn(void, { c.types.pointer }),
         -- bool ExportMesh(Mesh mesh, const char *fileName);
         ExportMesh = fn(bool, { Mesh, cstring }),
         -- bool ExportMeshAsCode(Mesh mesh, const char *fileName);
@@ -252,7 +252,7 @@ return {
         -- Mesh GenMeshCubicmap(Image cubicmap, Vector3 cubeSize);
         GenMeshCubicmap = fn(Mesh, { Image, Vector3 }),
         -- Material *LoadMaterials(const char *fileName, int *materialCount);
-        LoadMaterials = fn(ffi.types.pointer, { cstring, ffi.types.pointer }),
+        LoadMaterials = fn(c.types.pointer, { cstring, c.types.pointer }),
         -- Material LoadMaterialDefault(void);
         LoadMaterialDefault = fn(Material, {}),
         -- bool IsMaterialValid(Material material);
@@ -260,11 +260,11 @@ return {
         -- void UnloadMaterial(Material material);
         UnloadMaterial = fn(void, { Material }),
         -- void SetMaterialTexture(Material *material, int mapType, Texture2D texture);
-        SetMaterialTexture = fn(void, { ffi.types.pointer, int, Texture2D }),
+        SetMaterialTexture = fn(void, { c.types.pointer, int, Texture2D }),
         -- void SetModelMeshMaterial(Model *model, int meshId, int materialId);
-        SetModelMeshMaterial = fn(void, { ffi.types.pointer, int, int }),
+        SetModelMeshMaterial = fn(void, { c.types.pointer, int, int }),
         -- ModelAnimation *LoadModelAnimations(const char *fileName, int *animCount);
-        LoadModelAnimations = fn(ffi.types.pointer, { cstring, ffi.types.pointer }),
+        LoadModelAnimations = fn(c.types.pointer, { cstring, c.types.pointer }),
         -- void UpdateModelAnimation(Model model, ModelAnimation anim, int frame);
         UpdateModelAnimation = fn(void, { Model, ModelAnimation, int }),
         -- void UpdateModelAnimationBones(Model model, ModelAnimation anim, int frame);
@@ -272,7 +272,7 @@ return {
         -- void UnloadModelAnimation(ModelAnimation anim);
         UnloadModelAnimation = fn(void, { ModelAnimation }),
         -- void UnloadModelAnimations(ModelAnimation *animations, int animCount);
-        UnloadModelAnimations = fn(void, { ffi.types.pointer, int }),
+        UnloadModelAnimations = fn(void, { c.types.pointer, int }),
         -- bool IsModelAnimationValid(Model model, ModelAnimation anim);
         IsModelAnimationValid = fn(bool, { Model, ModelAnimation }),
         -- bool CheckCollisionSpheres(Vector3 center1, float radius1, Vector3 center2, float radius2);

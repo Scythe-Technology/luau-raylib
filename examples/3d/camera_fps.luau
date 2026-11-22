@@ -177,7 +177,7 @@ local function UpdateCameraFPS(camera: raylib.Camera3D)
     local headSin = math.sin(headTimer*math.pi);
     local headCos = math.cos(headTimer*math.pi);
     local stepRotation = 0.01;
-    zune.mem.writeVector3(camera, 24, Vector3RotateByAxisAngle(up, pitch, headSin*stepRotation + lean.x));
+    zune.mem.writevectorf32x3(camera, 24, Vector3RotateByAxisAngle(up, pitch, headSin*stepRotation + lean.x));
 
     -- Camera BOB
     local bobSide = 0.1;
@@ -185,11 +185,11 @@ local function UpdateCameraFPS(camera: raylib.Camera3D)
     local bobbing = right * (headSin * bobSide);
     bobbing = vector.create(bobbing.x, math.abs(headCos*bobUp), bobbing.z);
 
-    local camera_pos = zune.mem.toVector3(camera, 0);
+    local camera_pos = zune.mem.readvectorf32x3(camera, 0);
 
     local camera_target_vec = camera_pos + bobbing * walkLerp;
-    zune.mem.writeVector3(camera, 0, camera_target_vec);
-    zune.mem.writeVector3(camera, 12, camera_target_vec + pitch);
+    zune.mem.writevectorf32x3(camera, 0, camera_target_vec);
+    zune.mem.writevectorf32x3(camera, 12, camera_target_vec + pitch);
 end
 
 local function DrawLevel()
@@ -259,7 +259,7 @@ while lib.WindowShouldClose() == 0 do
 
     local delta = lib.GetFrameTime();
     headLerp = math.lerp(headLerp, if (crouching) then CROUCH_HEIGHT else STAND_HEIGHT, 20.0 * delta);
-    zune.mem.writeVector3(camera, 0, player.position + vector.create(0.0, BOTTOM_HEIGHT + headLerp, 0.0));
+    zune.mem.writevectorf32x3(camera, 0, player.position + vector.create(0.0, BOTTOM_HEIGHT + headLerp, 0.0));
 
     if (player.isGrounded and (forward ~= 0 or sideway ~= 0)) then
         headTimer += delta * 3.0;

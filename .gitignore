@@ -1,2 +1,9 @@
-**/bin
 .vscode/
+
+lib/
+dist/
+.zune/
+
+**/.bin.luau
+
+.config.luau

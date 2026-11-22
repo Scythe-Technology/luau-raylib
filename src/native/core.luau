@@ -6,22 +6,22 @@ local raylib = require("./raylib");
 
 local structs = raylib.structs;
 
-local ffi = zune.ffi;
+local c = zune.c;
 
-local void = ffi.types.void;
-local int = ffi.types.i32;
-local uint = ffi.types.u32;
-local bool = ffi.types.u8;
-local float = ffi.types.float;
-local cstring = ffi.types.pointer;
-local long = ffi.types.i64;
+local void = c.types.void;
+local int = c.types.int32;
+local uint = c.types.uint32;
+local bool = c.types.uint8;
+local float = c.types.float;
+local cstring = c.types.pointer;
+local long = c.types.int64;
 type int = number;
 type uint = number;
 type bool = number;
 type float = number;
 type long = buffer;
 type double = number;
-type cstring = string | buffer | FFIPointer;
+type cstring = string | buffer | CPointer;
 
 local Vector2 = structs.Vector2;
 local Vector3 = structs.Vector3;
@@ -83,7 +83,7 @@ export type Fns = {
     MinimizeWindow: () -> (),
     RestoreWindow: () -> (),
     SetWindowIcon: (image: Image) -> (),
-    SetWindowIcons: (images: FFIPointer, count: int) -> (),
+    SetWindowIcons: (images: CPointer, count: int) -> (),
     SetWindowTitle: (title: cstring) -> (),
     SetWindowPosition: (x: int, y: int) -> (),
     SetWindowMonitor: (monitor: int) -> (),
@@ -92,7 +92,7 @@ export type Fns = {
     SetWindowSize: (width: int, height: int) -> (),
     SetWindowOpacity: (opacity: float) -> (),
     SetWindowFocused: () -> (),
-    GetWindowHandle: () -> FFIPointer,
+    GetWindowHandle: () -> CPointer,
     GetScreenWidth: () -> int,
     GetScreenHeight: () -> int,
     GetRenderWidth: () -> int,
@@ -107,9 +107,9 @@ export type Fns = {
     GetMonitorRefreshRate: (monitor: int) -> int,
     GetWindowPosition: () -> Vector2,
     GetWindowScaleDPI: () -> Vector2,
-    GetMonitorName: (monitor: int) -> FFIPointer,
+    GetMonitorName: (monitor: int) -> CPointer,
     SetClipboardText: (text: cstring) -> (),
-    GetClipboardText: () -> FFIPointer,
+    GetClipboardText: () -> CPointer,
     GetClipboardImage: () -> Image,
     EnableEventWaiting: () -> (),
     DisableEventWaiting: () -> (),
@@ -143,8 +143,8 @@ export type Fns = {
     IsShaderValid: (shader: Shader) -> bool,
     GetShaderLocation: (shader: Shader, uniformName: cstring) -> int,
     GetShaderLocationAttrib: (shader: Shader, attribName: cstring) -> int,
-    SetShaderValue: (shader: Shader, locIndex: int, value: FFIPointer, uniformType: int) -> (),
-    SetShaderValueV: (shader: Shader, locIndex: int, value: FFIPointer, uniformType: int, count: int) -> (),
+    SetShaderValue: (shader: Shader, locIndex: int, value: CPointer, uniformType: int) -> (),
+    SetShaderValueV: (shader: Shader, locIndex: int, value: CPointer, uniformType: int, count: int) -> (),
     SetShaderValueMatrix: (shader: Shader, locIndex: int, mat: Matrix) -> (),
     SetShaderValueTexture: (shader: Shader, locIndex: int, texture: Texture) -> (),
     UnloadShader: (shader: Shader) -> (),
@@ -165,47 +165,47 @@ export type Fns = {
     WaitTime: (seconds: double) -> (),
     SetRandomSeed: (seed: uint) -> (),
     GetRandomValue: (min: int, max: int) -> int,
-    LoadRandomSequence: (count: uint, min: int, max: int) -> FFIPointer,
-    UnloadRandomSequence: (sequence: FFIPointer) -> (),
+    LoadRandomSequence: (count: uint, min: int, max: int) -> CPointer,
+    UnloadRandomSequence: (sequence: CPointer) -> (),
     TakeScreenshot: (fileName: cstring) -> (),
     SetConfigFlags: (flags: uint) -> (),
     OpenURL: (url: cstring) -> (),
     TraceLog: (logLevel: int, text: cstring) -> (),
     SetTraceLogLevel: (logLevel: int) -> (),
-    MemAlloc: (size: uint) -> FFIPointer,
-    MemRealloc: (ptr: FFIPointer, size: uint) -> FFIPointer,
-    MemFree: (ptr: FFIPointer) -> (),
-    SetTraceLogCallback: (callback: FFIPointer) -> (),
-    SetLoadFileDataCallback: (callback: FFIPointer) -> (),
-    SetSaveFileDataCallback: (callback: FFIPointer) -> (),
-    SetLoadFileTextCallback: (callback: FFIPointer) -> (),
-    SetSaveFileTextCallback: (callback: FFIPointer) -> (),
-    LoadFileData: (fileName: cstring, dataSize: FFIPointer) -> FFIPointer,
-    UnloadFileData: (data: FFIPointer) -> (),
-    SaveFileData: (fileName: cstring, data: FFIPointer, dataSize: int) -> bool,
-    ExportDataAsCode: (data: FFIPointer, dataSize: int, fileName: cstring) -> bool,
-    LoadFileText: (fileName: cstring) -> FFIPointer,
+    MemAlloc: (size: uint) -> CPointer,
+    MemRealloc: (ptr: CPointer, size: uint) -> CPointer,
+    MemFree: (ptr: CPointer) -> (),
+    SetTraceLogCallback: (callback: CPointer) -> (),
+    SetLoadFileDataCallback: (callback: CPointer) -> (),
+    SetSaveFileDataCallback: (callback: CPointer) -> (),
+    SetLoadFileTextCallback: (callback: CPointer) -> (),
+    SetSaveFileTextCallback: (callback: CPointer) -> (),
+    LoadFileData: (fileName: cstring, dataSize: CPointer) -> CPointer,
+    UnloadFileData: (data: CPointer) -> (),
+    SaveFileData: (fileName: cstring, data: CPointer, dataSize: int) -> bool,
+    ExportDataAsCode: (data: CPointer, dataSize: int, fileName: cstring) -> bool,
+    LoadFileText: (fileName: cstring) -> CPointer,
     UnloadFileText: (text: cstring) -> (),
     SaveFileText: (fileName: cstring, text: cstring) -> bool,
     FileExists: (fileName: cstring) -> bool,
     DirectoryExists: (dirPath: cstring) -> bool,
     IsFileExtension: (fileName: cstring, ext: cstring) -> bool,
     GetFileLength: (fileName: cstring) -> int,
-    GetFileExtension: (fileName: cstring) -> FFIPointer,
-    GetFileName: (fileName: cstring) -> FFIPointer,
-    GetFileNameWithoutExt: (fileName: cstring) -> FFIPointer,
-    GetDirectoryPath: (fileName: cstring) -> FFIPointer,
-    GetWorkingDirectory: () -> FFIPointer,
-    GetApplicationDirectory: () -> FFIPointer,
+    GetFileExtension: (fileName: cstring) -> CPointer,
+    GetFileName: (fileName: cstring) -> CPointer,
+    GetFileNameWithoutExt: (fileName: cstring) -> CPointer,
+    GetDirectoryPath: (fileName: cstring) -> CPointer,
+    GetWorkingDirectory: () -> CPointer,
+    GetApplicationDirectory: () -> CPointer,
     ChangeDirectory: (dir: cstring) -> bool,
     IsPathFile: (path: cstring) -> bool,
     LoadDirectoryFiles: (dirPath: cstring) -> FilePathList,
     UnloadDirectoryFiles: (filePathList: FilePathList) -> (),
     GetFileModTime: (fileName: cstring) -> long,
-    CompressData: (data: FFIPointer, dataSize: int, compDataSize: FFIPointer) -> FFIPointer,
-    DecompressData: (compData: FFIPointer, compDataSize: int, dataSize: FFIPointer) -> FFIPointer,
-    EncodeDataBase64: (data: FFIPointer, dataSize: int, outputSize: FFIPointer) -> FFIPointer,
-    DecodeDataBase64: (data: cstring, outputSize: FFIPointer) -> FFIPointer,
+    CompressData: (data: CPointer, dataSize: int, compDataSize: CPointer) -> CPointer,
+    DecompressData: (compData: CPointer, compDataSize: int, dataSize: CPointer) -> CPointer,
+    EncodeDataBase64: (data: CPointer, dataSize: int, outputSize: CPointer) -> CPointer,
+    DecodeDataBase64: (data: cstring, outputSize: CPointer) -> CPointer,
     IsKeyPressed: (key: int) -> bool,
     IsKeyDown: (key: int) -> bool,
     IsKeyReleased: (key: int) -> bool,
@@ -214,7 +214,7 @@ export type Fns = {
     GetCharPressed: () -> int,
     SetExitKey: (key: int) -> (),
     IsGamepadAvailable: (gamepad: int) -> bool,
-    GetGamepadName: (gamepad: int) -> FFIPointer,
+    GetGamepadName: (gamepad: int) -> CPointer,
     IsGamepadButtonPressed: (gamepad: int, button: int) -> bool,
     IsGamepadButtonDown: (gamepad: int, button: int) -> bool,
     IsGamepadButtonReleased: (gamepad: int, button: int) -> bool,
@@ -250,8 +250,8 @@ export type Fns = {
     GetGestureDragAngle: () -> float,
     GetGesturePinchVector: () -> Vector2,
     GetGesturePinchAngle: () -> float,
-    UpdateCamera: (camera: FFIPointer, mode: int) -> (),
-    UpdateCameraPro: (camera: FFIPointer, movement: Vector3, rotation: Vector3, zoom: float) -> (),
+    UpdateCamera: (camera: CPointer, mode: int) -> (),
+    UpdateCameraPro: (camera: CPointer, movement: Vector3, rotation: Vector3, zoom: float) -> (),
 };
 
 return {
@@ -295,7 +295,7 @@ return {
         -- void SetWindowIcon(Image image);
         SetWindowIcon = fn(void, { Image }),
         -- void SetWindowIcons(Image *images, int count);
-        SetWindowIcons = fn(void, { ffi.types.pointer, int }),
+        SetWindowIcons = fn(void, { c.types.pointer, int }),
         -- void SetWindowTitle(const char *title);
         SetWindowTitle = fn(void, { cstring }),
         -- void SetWindowPosition(int x, int y);
@@ -313,7 +313,7 @@ return {
         -- void SetWindowFocused(void);
         SetWindowFocused = fn(void, {}),
         -- void *GetWindowHandle(void);
-        GetWindowHandle = fn(ffi.types.pointer, {}),
+        GetWindowHandle = fn(c.types.pointer, {}),
         -- int GetScreenWidth(void);
         GetScreenWidth = fn(int, {}),
         -- int GetScreenHeight(void);
@@ -419,9 +419,9 @@ return {
         -- int GetShaderLocationAttrib(Shader shader, const char *attribName);
         GetShaderLocationAttrib = fn(int, { Shader, cstring }),
         -- void SetShaderValue(Shader shader, int locIndex, const void *value, int uniformType);
-        SetShaderValue = fn(void, { Shader, int, ffi.types.pointer, int }),
+        SetShaderValue = fn(void, { Shader, int, c.types.pointer, int }),
         -- void SetShaderValueV(Shader shader, int locIndex, const void *value, int uniformType, int count);
-        SetShaderValueV = fn(void, { Shader, int, ffi.types.pointer, int, int }),
+        SetShaderValueV = fn(void, { Shader, int, c.types.pointer, int, int }),
         -- void SetShaderValueMatrix(Shader shader, int locIndex, Matrix mat);
         SetShaderValueMatrix = fn(void, { Shader, int, Matrix }),
         -- void SetShaderValueTexture(Shader shader, int locIndex, Texture2D texture);
@@ -451,7 +451,7 @@ return {
         -- float GetFrameTime(void);
         GetFrameTime = fn(float, {}),
         -- double GetTime(void);
-        GetTime = fn(ffi.types.double, {}),
+        GetTime = fn(c.types.double, {}),
         -- int GetFPS(void);
         GetFPS = fn(int, {}),
 
@@ -460,16 +460,16 @@ return {
         -- void PollInputEvents(void);
         PollInputEvents = fn(void, {}),
         -- void WaitTime(double seconds);
-        WaitTime = fn(void, { ffi.types.double }),
+        WaitTime = fn(void, { c.types.double }),
 
         -- void SetRandomSeed(unsigned int seed);
         SetRandomSeed = fn(void, { uint }),
         -- int GetRandomValue(int min, int max);
         GetRandomValue = fn(int, { int, int }),
         -- int *LoadRandomSequence(unsigned int count, int min, int max);
-        LoadRandomSequence = fn(ffi.types.pointer, { uint, int, int }),
+        LoadRandomSequence = fn(c.types.pointer, { uint, int, int }),
         -- void UnloadRandomSequence(int *sequence);
-        UnloadRandomSequence = fn(void, { ffi.types.pointer }),
+        UnloadRandomSequence = fn(void, { c.types.pointer }),
 
         -- void TakeScreenshot(const char *fileName);
         TakeScreenshot = fn(void, { cstring }),
@@ -483,31 +483,31 @@ return {
         -- void SetTraceLogLevel(int logLevel);
         SetTraceLogLevel = fn(void, { int }),
         -- void *MemAlloc(unsigned int size);
-        MemAlloc = fn(ffi.types.pointer, { uint }),
+        MemAlloc = fn(c.types.pointer, { uint }),
         -- void *MemRealloc(void *ptr, unsigned int size);
-        MemRealloc = fn(ffi.types.pointer, { ffi.types.pointer, uint }),
+        MemRealloc = fn(c.types.pointer, { c.types.pointer, uint }),
         -- void MemFree(void *ptr);
-        MemFree = fn(void, { ffi.types.pointer }),
+        MemFree = fn(void, { c.types.pointer }),
 
         -- void SetTraceLogCallback(TraceLogCallback callback);
-        SetTraceLogCallback = fn(void, { ffi.types.pointer }),
+        SetTraceLogCallback = fn(void, { c.types.pointer }),
         -- void SetLoadFileDataCallback(LoadFileDataCallback callback);
-        SetLoadFileDataCallback = fn(void, { ffi.types.pointer }),
+        SetLoadFileDataCallback = fn(void, { c.types.pointer }),
         -- void SetSaveFileDataCallback(SaveFileDataCallback callback);
-        SetSaveFileDataCallback = fn(void, { ffi.types.pointer }),
+        SetSaveFileDataCallback = fn(void, { c.types.pointer }),
         -- void SetLoadFileTextCallback(LoadFileTextCallback callback);
-        SetLoadFileTextCallback = fn(void, { ffi.types.pointer }),
+        SetLoadFileTextCallback = fn(void, { c.types.pointer }),
         -- void SetSaveFileTextCallback(SaveFileTextCallback callback);
-        SetSaveFileTextCallback = fn(void, { ffi.types.pointer }),
+        SetSaveFileTextCallback = fn(void, { c.types.pointer }),
 
         -- unsigned char *LoadFileData(const char *fileName, int *dataSize);
-        LoadFileData = fn(ffi.types.pointer, { cstring, ffi.types.pointer }),
+        LoadFileData = fn(c.types.pointer, { cstring, c.types.pointer }),
         -- void UnloadFileData(unsigned char *data);
-        UnloadFileData = fn(void, { ffi.types.pointer }),
+        UnloadFileData = fn(void, { c.types.pointer }),
         -- bool SaveFileData(const char *fileName, void *data, int dataSize);
-        SaveFileData = fn(bool, { cstring, ffi.types.pointer, int }),
+        SaveFileData = fn(bool, { cstring, c.types.pointer, int }),
         -- bool ExportDataAsCode(const unsigned char *data, int dataSize, const char *fileName);
-        ExportDataAsCode = fn(bool, { ffi.types.pointer, int, cstring }),
+        ExportDataAsCode = fn(bool, { c.types.pointer, int, cstring }),
         -- char *LoadFileText(const char *fileName);
         LoadFileText = fn(cstring, { cstring }),
         -- void UnloadFileText(char *text);
@@ -561,19 +561,19 @@ return {
         GetFileModTime = fn(long, { cstring }),
 
         -- unsigned char *CompressData(const unsigned char *data, int dataSize, int *compDataSize);
-        CompressData = fn(ffi.types.pointer, { ffi.types.pointer, int, ffi.types.pointer }),
+        CompressData = fn(c.types.pointer, { c.types.pointer, int, c.types.pointer }),
         -- unsigned char *DecompressData(const unsigned char *compData, int compDataSize, int *dataSize);
-        DecompressData = fn(ffi.types.pointer, { ffi.types.pointer, int, ffi.types.pointer }),
+        DecompressData = fn(c.types.pointer, { c.types.pointer, int, c.types.pointer }),
         -- char *EncodeDataBase64(const unsigned char *data, int dataSize, int *outputSize);
-        EncodeDataBase64 = fn(cstring, { ffi.types.pointer, int, ffi.types.pointer }),
+        EncodeDataBase64 = fn(cstring, { c.types.pointer, int, c.types.pointer }),
         -- unsigned char *DecodeDataBase64(const unsigned char *data, int *outputSize);
-        DecodeDataBase64 = fn(ffi.types.pointer, { ffi.types.pointer, ffi.types.pointer }),
+        DecodeDataBase64 = fn(c.types.pointer, { c.types.pointer, c.types.pointer }),
         -- unsigned int ComputeCRC32(unsigned char *data, int dataSize);
-        ComputeCRC32 = fn(uint, { ffi.types.pointer, int }),
+        ComputeCRC32 = fn(uint, { c.types.pointer, int }),
         -- unsigned int *ComputeMD5(unsigned char *data, int dataSize);
-        ComputeMD5 = fn(ffi.types.pointer, { ffi.types.pointer, int }),
+        ComputeMD5 = fn(c.types.pointer, { c.types.pointer, int }),
         -- unsigned int *ComputeSHA1(unsigned char *data, int dataSize);
-        ComputeSHA1 = fn(ffi.types.pointer, { ffi.types.pointer, int }),
+        ComputeSHA1 = fn(c.types.pointer, { c.types.pointer, int }),
 
         -- AutomationEventList LoadAutomationEventList(const char *fileName);
         LoadAutomationEventList = fn(AutomationEventList, { cstring }),
@@ -582,7 +582,7 @@ return {
         -- bool ExportAutomationEventList(AutomationEventList list, const char *fileName);
         ExportAutomationEventList = fn(bool, { AutomationEventList, cstring }),
         -- void SetAutomationEventList(AutomationEventList *list);
-        SetAutomationEventList = fn(void, { ffi.types.pointer }),
+        SetAutomationEventList = fn(void, { c.types.pointer }),
         -- void SetAutomationEventBaseFrame(int frame);
         SetAutomationEventBaseFrame = fn(void, { int }),
         -- void StartAutomationEventRecording(void);

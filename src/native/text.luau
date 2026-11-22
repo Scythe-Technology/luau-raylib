@@ -2,24 +2,24 @@
 --!optimize 2
 --!native
 
-local ffi = zune.ffi;
+local c = zune.c;
 
 local raylib = require("./raylib");
 
 local structs = raylib.structs;
 
-local void = ffi.types.void;
-local int = ffi.types.i32;
-local uint = ffi.types.u32;
-local bool = ffi.types.u8;
-local char = ffi.types.u8;
-local float = ffi.types.float;
-local cstring = ffi.types.pointer;
+local void = c.types.void;
+local int = c.types.int32;
+local uint = c.types.uint32;
+local bool = c.types.uint8;
+local char = c.types.uint8;
+local float = c.types.float;
+local cstring = c.types.pointer;
 type int = number;
 type uint = number;
 type bool = number;
 type float = number;
-type cstring = string | buffer | FFIPointer;
+type cstring = string | buffer | CPointer;
 type char = number;
 
 local Vector2 = structs.Vector2;
@@ -45,13 +45,13 @@ end
 export type Fns = {
     GetFontDefault: () -> Font,
     LoadFont: (fileName: cstring) -> Font,
-    LoadFontEx: (fileName: cstring, fontSize: int, codepoints: FFIPointer, codepointCount: int) -> Font,
+    LoadFontEx: (fileName: cstring, fontSize: int, codepoints: CPointer, codepointCount: int) -> Font,
     LoadFontFromImage: (image: Image, key: Color, firstChar: int) -> Font,
-    LoadFontFromMemory: (fileType: cstring, fileData: FFIPointer, dataSize: int, fontSize: int, codepoints: FFIPointer, codepointCount: int) -> Font,
+    LoadFontFromMemory: (fileType: cstring, fileData: CPointer, dataSize: int, fontSize: int, codepoints: CPointer, codepointCount: int) -> Font,
     IsFontValid: (font: Font) -> bool,
-    LoadFontData: (fileData: FFIPointer, dataSize: int, fontSize: int, codepoints: FFIPointer, codepointCount: int, type_: int) -> FFIPointer,
-    GenImageFontAtlas: (glyphs: FFIPointer, glyphRecs: FFIPointer, glyphCount: int, fontSize: int, padding: int, packMethod: int) -> Image,
-    UnloadFontData: (glyphs: FFIPointer, glyphCount: int) -> (),
+    LoadFontData: (fileData: CPointer, dataSize: int, fontSize: int, codepoints: CPointer, codepointCount: int, type_: int) -> CPointer,
+    GenImageFontAtlas: (glyphs: CPointer, glyphRecs: CPointer, glyphCount: int, fontSize: int, padding: int, packMethod: int) -> Image,
+    UnloadFontData: (glyphs: CPointer, glyphCount: int) -> (),
     UnloadFont: (font: Font) -> (),
     ExportFontAsCode: (font: Font, fileName: cstring) -> bool,
     DrawFPS: (posX: int, posY: int) -> (),
@@ -59,38 +59,38 @@ export type Fns = {
     DrawTextEx: (font: Font, text: cstring, position: Vector2, fontSize: float, spacing: float, tint: Color) -> (),
     DrawTextPro: (font: Font, text: cstring, position: Vector2, origin: Vector2, rotation: float, fontSize: float, spacing: float, tint: Color) -> (),
     DrawTextCodepoint: (font: Font, codepoint: int, position: Vector2, fontSize: float, tint: Color) -> (),
-    DrawTextCodepoints: (font: Font, codepoints: FFIPointer, codepointCount: int, position: Vector2, fontSize: float, spacing: float, tint: Color) -> (),
+    DrawTextCodepoints: (font: Font, codepoints: CPointer, codepointCount: int, position: Vector2, fontSize: float, spacing: float, tint: Color) -> (),
     SetTextLineSpacing: (spacing: int) -> (),
     MeasureText: (text: cstring, fontSize: int) -> int,
     MeasureTextEx: (font: Font, text: cstring, fontSize: float, spacing: float) -> Vector2,
     GetGlyphIndex: (font: Font, codepoint: int) -> int,
     GetGlyphInfo: (font: Font, codepoint: int) -> GlyphInfo,
     GetGlyphAtlasRec: (font: Font, codepoint: int) -> Rectangle,
-    LoadUTF8: (codepoints: FFIPointer, length: int) -> FFIPointer,
+    LoadUTF8: (codepoints: CPointer, length: int) -> CPointer,
     UnloadUTF8: (text: cstring) -> (),
-    LoadCodepoints: (text: cstring, count: FFIPointer) -> FFIPointer,
-    UnloadCodepoints: (codepoints: FFIPointer) -> (),
+    LoadCodepoints: (text: cstring, count: CPointer) -> CPointer,
+    UnloadCodepoints: (codepoints: CPointer) -> (),
     GetCodepointCount: (text: cstring) -> int,
-    GetCodepoint: (text: cstring, codepointSize: FFIPointer) -> int,
-    GetCodepointNext: (text: cstring, codepointSize: FFIPointer) -> int,
-    GetCodepointPrevious: (text: cstring, codepointSize: FFIPointer) -> int,
-    CodepointToUTF8: (codepoint: int, utf8Size: FFIPointer) -> FFIPointer,
+    GetCodepoint: (text: cstring, codepointSize: CPointer) -> int,
+    GetCodepointNext: (text: cstring, codepointSize: CPointer) -> int,
+    GetCodepointPrevious: (text: cstring, codepointSize: CPointer) -> int,
+    CodepointToUTF8: (codepoint: int, utf8Size: CPointer) -> CPointer,
     TextCopy: (dst: cstring, src: cstring) -> int,
     TextIsEqual: (text1: cstring, text2: cstring) -> bool,
     TextLength: (text: cstring) -> uint,
-    TextFormat: (text: cstring) -> FFIPointer,
-    TextSubtext: (text: cstring, position: int, length: int) -> FFIPointer,
-    TextReplace: (text: cstring, replace: cstring, by: cstring) -> FFIPointer,
-    TextInsert: (text: cstring, insert: cstring, position: int) -> FFIPointer,
-    TextJoin: (textList: FFIPointer, count: int, delimiter: cstring) -> FFIPointer,
-    TextSplit: (text: cstring, delimiter: char, count: FFIPointer) -> FFIPointer,
-    TextAppend: (text: cstring, append: cstring, position: FFIPointer) -> (),
+    TextFormat: (text: cstring) -> CPointer,
+    TextSubtext: (text: cstring, position: int, length: int) -> CPointer,
+    TextReplace: (text: cstring, replace: cstring, by: cstring) -> CPointer,
+    TextInsert: (text: cstring, insert: cstring, position: int) -> CPointer,
+    TextJoin: (textList: CPointer, count: int, delimiter: cstring) -> CPointer,
+    TextSplit: (text: cstring, delimiter: char, count: CPointer) -> CPointer,
+    TextAppend: (text: cstring, append: cstring, position: CPointer) -> (),
     TextFindIndex: (text: cstring, find: cstring) -> int,
-    TextToUpper: (text: cstring) -> FFIPointer,
-    TextToLower: (text: cstring) -> FFIPointer,
-    TextToPascal: (text: cstring) -> FFIPointer,
-    TextToSnake: (text: cstring) -> FFIPointer,
-    TextToCamel: (text: cstring) -> FFIPointer,
+    TextToUpper: (text: cstring) -> CPointer,
+    TextToLower: (text: cstring) -> CPointer,
+    TextToPascal: (text: cstring) -> CPointer,
+    TextToSnake: (text: cstring) -> CPointer,
+    TextToCamel: (text: cstring) -> CPointer,
     TextToInteger: (text: cstring) -> int,
     TextToFloat: (text: cstring) -> float,
 };
@@ -103,19 +103,19 @@ return {
         -- Font LoadFont(const char *fileName);
         LoadFont = fn(Font, { cstring }),
         -- Font LoadFontEx(const char *fileName, int fontSize, int *codepoints, int codepointCount);
-        LoadFontEx = fn(Font, { cstring, int, ffi.types.pointer, int }),
+        LoadFontEx = fn(Font, { cstring, int, c.types.pointer, int }),
         -- Font LoadFontFromImage(Image image, Color key, int firstChar);
         LoadFontFromImage = fn(Font, { Image, Color, int }),
         -- Font LoadFontFromMemory(const char *fileType, const unsigned char *fileData, int dataSize, int fontSize, int *codepoints, int codepointCount);
-        LoadFontFromMemory = fn(Font, { cstring, ffi.types.pointer, int, int, ffi.types.pointer, int }),
+        LoadFontFromMemory = fn(Font, { cstring, c.types.pointer, int, int, c.types.pointer, int }),
         -- bool IsFontValid(Font font);
         IsFontValid = fn(bool, { Font }),
         -- GlyphInfo *LoadFontData(const unsigned char *fileData, int dataSize, int fontSize, int *codepoints, int codepointCount, int type);
-        LoadFontData = fn(ffi.types.pointer, { ffi.types.pointer, int, int, ffi.types.pointer, int, int }),
+        LoadFontData = fn(c.types.pointer, { c.types.pointer, int, int, c.types.pointer, int, int }),
         -- Image GenImageFontAtlas(const GlyphInfo *glyphs, Rectangle **glyphRecs, int glyphCount, int fontSize, int padding, int packMethod);
-        GenImageFontAtlas = fn(Image, { ffi.types.pointer, ffi.types.pointer, int, int, int, int }),
+        GenImageFontAtlas = fn(Image, { c.types.pointer, c.types.pointer, int, int, int, int }),
         -- void UnloadFontData(GlyphInfo *glyphs, int glyphCount);
-        UnloadFontData = fn(void, { ffi.types.pointer, int }),
+        UnloadFontData = fn(void, { c.types.pointer, int }),
         -- void UnloadFont(Font font);
         UnloadFont = fn(void, { Font }),
         -- bool ExportFontAsCode(Font font, const char *fileName);
@@ -132,7 +132,7 @@ return {
         -- void DrawTextCodepoint(Font font, int codepoint, Vector2 position, float fontSize, Color tint);
         DrawTextCodepoint = fn(void, { Font, int, Vector2, float, Color }),
         -- void DrawTextCodepoints(Font font, const int *codepoints, int codepointCount, Vector2 position, float fontSize, float spacing, Color tint);
-        DrawTextCodepoints = fn(void, { Font, ffi.types.pointer, int, Vector2, float, float, Color }),
+        DrawTextCodepoints = fn(void, { Font, c.types.pointer, int, Vector2, float, float, Color }),
 
         -- void SetTextLineSpacing(int spacing);
         SetTextLineSpacing = fn(void, { int }),
@@ -148,23 +148,23 @@ return {
         GetGlyphAtlasRec = fn(Rectangle, { Font, int }),
 
         -- char *LoadUTF8(const int *codepoints, int length);
-        LoadUTF8 = fn(cstring, { ffi.types.pointer, int }),
+        LoadUTF8 = fn(cstring, { c.types.pointer, int }),
         -- void UnloadUTF8(char *text);
         UnloadUTF8 = fn(void, { cstring }),
         -- int *LoadCodepoints(const char *text, int *count);
-        LoadCodepoints = fn(ffi.types.pointer, { cstring, ffi.types.pointer }),
+        LoadCodepoints = fn(c.types.pointer, { cstring, c.types.pointer }),
         -- void UnloadCodepoints(int *codepoints);
-        UnloadCodepoints = fn(void, { ffi.types.pointer }),
+        UnloadCodepoints = fn(void, { c.types.pointer }),
         -- int GetCodepointCount(const char *text);
         GetCodepointCount = fn(int, { cstring }),
         -- int GetCodepoint(const char *text, int *codepointSize);
-        GetCodepoint = fn(int, { cstring, ffi.types.pointer }),
+        GetCodepoint = fn(int, { cstring, c.types.pointer }),
         -- int GetCodepointNext(const char *text, int *codepointSize);
-        GetCodepointNext = fn(int, { cstring, ffi.types.pointer }),
+        GetCodepointNext = fn(int, { cstring, c.types.pointer }),
         -- int GetCodepointPrevious(const char *text, int *codepointSize);
-        GetCodepointPrevious = fn(int, { cstring, ffi.types.pointer }),
+        GetCodepointPrevious = fn(int, { cstring, c.types.pointer }),
         -- const char *CodepointToUTF8(int codepoint, int *utf8Size);
-        CodepointToUTF8 = fn(cstring, { int, ffi.types.pointer }),
+        CodepointToUTF8 = fn(cstring, { int, c.types.pointer }),
 
         -- int TextCopy(char *dst, const char *src);
         TextCopy = fn(int, { cstring, cstring }),
@@ -181,11 +181,11 @@ return {
         -- char *TextInsert(const char *text, const char *insert, int position);
         TextInsert = fn(cstring, { cstring, cstring, int }),
         -- const char *TextJoin(const char **textList, int count, const char *delimiter);
-        TextJoin = fn(cstring, { ffi.types.pointer, int, cstring }),
+        TextJoin = fn(cstring, { c.types.pointer, int, cstring }),
         -- const char **TextSplit(const char *text, char delimiter, int *count);
-        TextSplit = fn(ffi.types.pointer, { cstring, char, ffi.types.pointer }),
+        TextSplit = fn(c.types.pointer, { cstring, char, c.types.pointer }),
         -- void TextAppend(char *text, const char *append, int *position);
-        TextAppend = fn(void, { cstring, cstring, ffi.types.pointer }),
+        TextAppend = fn(void, { cstring, cstring, c.types.pointer }),
         -- int TextFindIndex(const char *text, const char *find);
         TextFindIndex = fn(int, { cstring, cstring }),
         -- const char *TextToUpper(const char *text);
