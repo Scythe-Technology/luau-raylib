@@ -1,17 +1,17 @@
 --!strict
 local c = zune.c
+local fs = zune.fs
 local process = zune.process
-local fs = require("@zune/fs")
+
+local script = require("@zune/script")
 
 local LIBRARY_PATH: string
 if (zune.compiled) then
     local dir = fs.path.dirname(process.getExePath()) or ".";
     LIBRARY_PATH = fs.path.resolve(dir, `raylib.{c.suffix}`);
 else
-    LIBRARY_PATH = require("./.bin");
+    LIBRARY_PATH = script.relative(fs.path.join("..", require("./.bin")));
 end
-
-assert(fs.stat(LIBRARY_PATH).kind == "file", `Raylib library not found at path: {LIBRARY_PATH}`);
 
 local raylib = require("@self/raylib");
 local core = require("@self/core");

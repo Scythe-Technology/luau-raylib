@@ -40,24 +40,29 @@ return {
             ["x86_64-windows"] = "lib/raylib.dll",
         }))
 
-        b.export("bin", bin)
-        b.export("target_name", b.switch({
+        local target_name = b.switch({
             ["x86_64-linux"] = "raylib.so",
             ["x86_64-macos"] = "raylib.dylib",
             ["aarch64-macos"] = "raylib.dylib",
             ["x86_64-windows"] = "raylib.dll",
-        }))
+        })
 
-        b.module(b.self():path("src/.bin.luau"), assert(bin):abs())
+        b.export("bin", bin)
+        b.export("target_name", target_name)
+
+        b.module(b.self():path("src/.bin.luau"), assert(bin))
 
         -- build test
-        b.install(bin)
+        b.install(bin, {
+            name = target_name
+        })
         
         b.entry(b.self():path("examples/3d/camera_fps.luau")) -- demo file
+
         b.embedScript(b.self():glob("src/**/*.luau")) -- all source file
         b.embedScript(b.self():path(".config.luau")) -- project config
-        b.embedScript(b.std():glob("**/*.luau")) -- all zune std
-        
+        b.embedScript(b.std():path("script.luau")) -- (@zune/script)
+
         b.bind({
             luau = {
                 aliases = {
