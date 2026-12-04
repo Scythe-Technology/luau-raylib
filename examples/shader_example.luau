@@ -1,7 +1,5 @@
 local c = zune.c
 
-local fs = require("@zune/fs")
-
 local raylib = require("@raylib")
 
 local const = raylib.const
@@ -55,7 +53,7 @@ local function main(): ()
     buffer.writei32(Texture, 4, 1000)
     buffer.writei32(Texture, 8, 600)
 
-    local Shader: raylib.Texture2D = lib.LoadShaderFromMemory(c.null(), fs.readFile("examples/resources/wave.fs"))
+    local Shader: raylib.Texture2D = lib.LoadShaderFromMemory(c.null(), zune.fs.embedFile("./resources/wave.fs"))
     
     local secondsLoc: number = GetShaderLocation(Shader, "seconds")
     local freqXLoc: number = GetShaderLocation(Shader, "freqX")

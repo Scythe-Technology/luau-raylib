@@ -56,12 +56,25 @@ return {
         b.install(bin, {
             name = target_name
         })
-        
-        b.entry(b.self():path("examples/3d/camera_fps.luau")) -- demo file
 
-        b.embedScript(b.self():glob("src/**/*.luau")) -- all source file
-        b.embedScript(b.self():path(".config.luau")) -- project config
-        b.embedScript(b.std():path("script.luau")) -- (@zune/script)
+        local function createExample(name: string, path: pkg.Node)
+            local example = b.bundle({
+                name = name,
+                entry = path,
+            })
+
+            example.addScript(b.self():glob("src/**/*.luau")) -- all source file
+            example.addScript(b.self():path(".config.luau")) -- project config
+            example.addScript(b.std():path("script.luau")) -- (@zune/script)
+
+            return example
+        end
+
+        createExample("example-fps", b.self():path("examples/3d/camera_fps.luau"))
+        createExample("example-basic-mouse-ball", b.self():path("examples/basic_mouse_ball.luau"))
+        local shader_example = createExample("example-shader-example", b.self():path("examples/shader_example.luau"))
+
+        shader_example.addFile(b.self():path("examples/resources/wave.fs"))
 
         b.bind({
             luau = {
