@@ -27,6 +27,7 @@ export type MaterialMap = raylib.MaterialMap
 export type Material = raylib.Material
 export type Transform = raylib.Transform
 export type BoneInfo = raylib.BoneInfo
+export type ModelSkeleton = raylib.ModelSkeleton
 export type Model = raylib.Model
 export type ModelAnimation = raylib.ModelAnimation
 export type Ray = raylib.Ray

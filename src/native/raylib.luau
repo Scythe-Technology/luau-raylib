@@ -142,10 +142,11 @@ local Mesh = c.struct({
     { tangents = c.types.pointer },
     { colors = c.types.pointer },
     { indices = c.types.pointer },
+    { boneCount = int },
+    { boneIndices = c.types.pointer },
+    { boneWeights = c.types.pointer },
     { animVertices = c.types.pointer },
     { animNormals = c.types.pointer },
-    { boneIds = c.types.pointer },
-    { boneWeights = c.types.pointer },
     { vaoId = uint },
     { vboId = c.types.pointer },
 });
@@ -187,6 +188,13 @@ local BoneInfo = c.struct({
 });
 export type BoneInfo = typeof(BoneInfo:new({}))
 
+local ModelSkeleton = c.struct({
+    { boneCount = uint },
+    { bones = c.types.pointer },
+    { bindPose = c.types.pointer },
+});
+export type ModelSkeleton = typeof(ModelSkeleton:new({}))
+
 local Model = c.struct({
     { transform = Matrix },
     { meshCount = int },
@@ -194,18 +202,17 @@ local Model = c.struct({
     { meshes = c.types.pointer },
     { materials = c.types.pointer },
     { meshMaterial = c.types.pointer },
-    { boneCount = int },
-    { bones = c.types.pointer },
-    { bindPose = c.types.pointer },
+    { skeleton = ModelSkeleton },
+    { currentPose = c.types.pointer },
+    { boneMatrices = c.types.pointer },
 });
 export type Model = typeof(Model:new({}))
 
 local ModelAnimation = c.struct({
-    { boneCount = int },
-    { frameCount = int },
-    { bones = c.types.pointer },
-    { framePoses = c.types.pointer },
     { name = c.types.uint8:array(32) },
+    { boneCount = uint },
+    { keyframeCount = int },
+    { keyframePoses = c.types.pointer },
 });
 export type ModelAnimation = typeof(ModelAnimation:new({}))
 
@@ -293,7 +300,6 @@ local VrStereoConfig = c.struct({
 export type VrStereoConfig = typeof(VrStereoConfig:new({}))
 
 local FilePathList = c.struct({
-    { capacity = uint },
     { count = uint },
     { paths = c.types.pointer },
 });
@@ -340,6 +346,7 @@ local export = {
         Material = Material,
         Transform = Transform,
         BoneInfo = BoneInfo,
+        ModelSkeleton = ModelSkeleton,
         Model = Model,
         ModelAnimation = ModelAnimation,
         Ray = Ray,
@@ -634,9 +641,10 @@ local export = {
         SHADER_LOC_MAP_IRRADIANCE = 23,      -- Shader location: samplerCube texture: irradiance
         SHADER_LOC_MAP_PREFILTER = 24,       -- Shader location: samplerCube texture: prefilter
         SHADER_LOC_MAP_BRDF = 25,            -- Shader location: sampler2d texture: brdf
-        SHADER_LOC_VERTEX_BONEIDS = 26,      -- Shader location: vertex attribute: boneIds
-        SHADER_LOC_VERTEX_BONEWEIGHTS = 27,  -- Shader location: vertex attribute: boneWeights
-        SHADER_LOC_BONE_MATRICES = 28,       -- Shader location: array of matrices uniform: boneMatrices
+        SHADER_LOC_VERTEX_BONEIDS = 26,      -- Shader location: vertex attribute: bone indices
+        SHADER_LOC_VERTEX_BONEWEIGHTS = 27,  -- Shader location: vertex attribute: bone weights
+        SHADER_LOC_MATRIX_BONETRANSFORMS = 28, -- Shader location: matrix attribute: bone transforms (animation)
+        SHADER_LOC_VERTEX_INSTANCETRANSFORM = 29, -- Shader location: vertex attribute: instance transforms
 
         SHADER_LOC_MAP_DIFFUSE = 15,    -- =SHADER_LOC_MAP_ALBEDO
         SHADER_LOC_MAP_SPECULAR = 16    -- =SHADER_LOC_MAP_METALNESS
@@ -651,7 +659,11 @@ local export = {
         SHADER_UNIFORM_IVEC2 = 5,           -- Shader uniform type: ivec2 (2 int)
         SHADER_UNIFORM_IVEC3 = 6,           -- Shader uniform type: ivec3 (3 int)
         SHADER_UNIFORM_IVEC4 = 7,           -- Shader uniform type: ivec4 (4 int)
-        SHADER_UNIFORM_SAMPLER2D = 8        -- Shader uniform type: sampler2d
+        SHADER_UNIFORM_UINT = 8,            -- Shader uniform type: unsigned int
+        SHADER_UNIFORM_UIVEC2 = 9,          -- Shader uniform type: uivec2 (2 unsigned int)
+        SHADER_UNIFORM_UIVEC3 = 10,         -- Shader uniform type: uivec3 (3 unsigned int)
+        SHADER_UNIFORM_UIVEC4 = 11,         -- Shader uniform type: uivec4 (4 unsigned int)
+        SHADER_UNIFORM_SAMPLER2D = 12       -- Shader uniform type: sampler2d
     },
 
     ShaderAttributeDataType = {

@@ -187,31 +187,63 @@ export type Fns = {
     LoadFileText: (fileName: cstring) -> CPointer,
     UnloadFileText: (text: cstring) -> (),
     SaveFileText: (fileName: cstring, text: cstring) -> bool,
+    FileRename: (fileName: cstring, fileRename: cstring) -> int,
+    FileRemove: (fileName: cstring) -> int,
+    FileCopy: (srcPath: cstring, dstPath: cstring) -> int,
+    FileMove: (srcPath: cstring, dstPath: cstring) -> int,
+    FileTextReplace: (fileName: cstring, search: cstring, replacement: cstring) -> int,
+    FileTextFindIndex: (fileName: cstring, search: cstring) -> int,
     FileExists: (fileName: cstring) -> bool,
     DirectoryExists: (dirPath: cstring) -> bool,
     IsFileExtension: (fileName: cstring, ext: cstring) -> bool,
+    IsFileHidden: (filePath: cstring) -> bool,
     GetFileLength: (fileName: cstring) -> int,
+    GetFileModTime: (fileName: cstring) -> long,
     GetFileExtension: (fileName: cstring) -> CPointer,
     GetFileName: (fileName: cstring) -> CPointer,
     GetFileNameWithoutExt: (fileName: cstring) -> CPointer,
     GetDirectoryPath: (fileName: cstring) -> CPointer,
+    GetPrevDirectoryPath: (dirPath: cstring) -> CPointer,
     GetWorkingDirectory: () -> CPointer,
     GetApplicationDirectory: () -> CPointer,
-    ChangeDirectory: (dir: cstring) -> bool,
+    MakeDirectory: (dirPath: cstring) -> int,
+    ChangeDirectory: (dirPath: cstring) -> int,
     IsPathFile: (path: cstring) -> bool,
+    IsPathDirectory: (path: cstring) -> bool,
+    IsPathAbsolute: (path: cstring) -> bool,
+    IsFileNameValid: (fileName: cstring) -> bool,
     LoadDirectoryFiles: (dirPath: cstring) -> FilePathList,
+    LoadDirectoryFilesEx: (basePath: cstring, filter: cstring, scanSubdirs: bool) -> FilePathList,
     UnloadDirectoryFiles: (filePathList: FilePathList) -> (),
-    GetFileModTime: (fileName: cstring) -> long,
+    IsFileDropped: () -> bool,
+    LoadDroppedFiles: () -> FilePathList,
+    UnloadDroppedFiles: (files: FilePathList) -> (),
+    GetDirectoryFileCount: (dirPath: cstring) -> uint,
+    GetDirectoryFileCountEx: (basePath: cstring, filter: cstring, scanSubdirs: bool) -> uint,
     CompressData: (data: CPointer, dataSize: int, compDataSize: CPointer) -> CPointer,
     DecompressData: (compData: CPointer, compDataSize: int, dataSize: CPointer) -> CPointer,
     EncodeDataBase64: (data: CPointer, dataSize: int, outputSize: CPointer) -> CPointer,
-    DecodeDataBase64: (data: cstring, outputSize: CPointer) -> CPointer,
+    DecodeDataBase64: (text: cstring, outputSize: CPointer) -> CPointer,
+    ComputeCRC32: (data: CPointer, dataSize: int) -> uint,
+    ComputeMD5: (data: CPointer, dataSize: int) -> CPointer,
+    ComputeSHA1: (data: CPointer, dataSize: int) -> CPointer,
+    ComputeSHA256: (data: CPointer, dataSize: int) -> CPointer,
+    LoadAutomationEventList: (fileName: cstring) -> AutomationEventList,
+    UnloadAutomationEventList: (list: AutomationEventList) -> (),
+    ExportAutomationEventList: (list: AutomationEventList, fileName: cstring) -> bool,
+    SetAutomationEventList: (list: CPointer) -> (),
+    SetAutomationEventBaseFrame: (frame: int) -> (),
+    StartAutomationEventRecording: () -> (),
+    StopAutomationEventRecording: () -> (),
+    PlayAutomationEvent: (event: AutomationEvent) -> (),
     IsKeyPressed: (key: int) -> bool,
+    IsKeyPressedRepeat: (key: int) -> bool,
     IsKeyDown: (key: int) -> bool,
     IsKeyReleased: (key: int) -> bool,
     IsKeyUp: (key: int) -> bool,
     GetKeyPressed: () -> int,
     GetCharPressed: () -> int,
+    GetKeyName: (key: int) -> CPointer,
     SetExitKey: (key: int) -> (),
     IsGamepadAvailable: (gamepad: int) -> bool,
     GetGamepadName: (gamepad: int) -> CPointer,
@@ -241,6 +273,7 @@ export type Fns = {
     GetTouchX: () -> int,
     GetTouchY: () -> int,
     GetTouchPosition: (index: int) -> Vector2,
+    GetTouchPointId: (index: int) -> int,
     GetTouchPointCount: () -> int,
     SetGesturesEnabled: (flags: uint) -> (),
     IsGestureDetected: (gesture: uint) -> bool,
@@ -504,7 +537,7 @@ return {
         LoadFileData = fn(c.types.pointer, { cstring, c.types.pointer }),
         -- void UnloadFileData(unsigned char *data);
         UnloadFileData = fn(void, { c.types.pointer }),
-        -- bool SaveFileData(const char *fileName, void *data, int dataSize);
+        -- bool SaveFileData(const char *fileName, const void *data, int dataSize);
         SaveFileData = fn(bool, { cstring, c.types.pointer, int }),
         -- bool ExportDataAsCode(const unsigned char *data, int dataSize, const char *fileName);
         ExportDataAsCode = fn(bool, { c.types.pointer, int, cstring }),
@@ -512,20 +545,36 @@ return {
         LoadFileText = fn(cstring, { cstring }),
         -- void UnloadFileText(char *text);
         UnloadFileText = fn(void, { cstring }),
-        -- bool SaveFileText(const char *fileName, char *text);
+        -- bool SaveFileText(const char *fileName, const char *text);
         SaveFileText = fn(bool, { cstring, cstring }),
 
+        -- int FileRename(const char *fileName, const char *fileRename);
+        FileRename = fn(int, { cstring, cstring }),
+        -- int FileRemove(const char *fileName);
+        FileRemove = fn(int, { cstring }),
+        -- int FileCopy(const char *srcPath, const char *dstPath);
+        FileCopy = fn(int, { cstring, cstring }),
+        -- int FileMove(const char *srcPath, const char *dstPath);
+        FileMove = fn(int, { cstring, cstring }),
+        -- int FileTextReplace(const char *fileName, const char *search, const char *replacement);
+        FileTextReplace = fn(int, { cstring, cstring, cstring }),
+        -- int FileTextFindIndex(const char *fileName, const char *search);
+        FileTextFindIndex = fn(int, { cstring, cstring }),
         -- bool FileExists(const char *fileName);
         FileExists = fn(bool, { cstring }),
         -- bool DirectoryExists(const char *dirPath);
         DirectoryExists = fn(bool, { cstring }),
         -- bool IsFileExtension(const char *fileName, const char *ext);
         IsFileExtension = fn(bool, { cstring, cstring }),
+        -- bool IsFileHidden(const char *filePath);
+        IsFileHidden = fn(bool, { cstring }),
         -- int GetFileLength(const char *fileName);
         GetFileLength = fn(int, { cstring }),
+        -- long GetFileModTime(const char *fileName);
+        GetFileModTime = fn(long, { cstring }),
         -- const char *GetFileExtension(const char *fileName);
         GetFileExtension = fn(cstring, { cstring }),
-        -- const char *GetFileName(const char filePath);
+        -- const char *GetFileName(const char *filePath);
         GetFileName = fn(cstring, { cstring }),
         -- const char *GetFileNameWithoutExt(const char *filePath);
         GetFileNameWithoutExt = fn(cstring, { cstring }),
@@ -539,10 +588,14 @@ return {
         GetApplicationDirectory = fn(cstring, {}),
         -- int MakeDirectory(const char *dirPath);
         MakeDirectory = fn(int, { cstring }),
-        -- bool ChangeDirectory(const char *dir);
-        ChangeDirectory = fn(bool, { cstring }),
+        -- int ChangeDirectory(const char *dirPath);
+        ChangeDirectory = fn(int, { cstring }),
         -- bool IsPathFile(const char *path);
         IsPathFile = fn(bool, { cstring }),
+        -- bool IsPathDirectory(const char *path);
+        IsPathDirectory = fn(bool, { cstring }),
+        -- bool IsPathAbsolute(const char *path);
+        IsPathAbsolute = fn(bool, { cstring }),
         -- bool IsFileNameValid(const char *fileName);
         IsFileNameValid = fn(bool, { cstring }),
         -- FilePathList LoadDirectoryFiles(const char *dirPath);
@@ -557,8 +610,10 @@ return {
         LoadDroppedFiles = fn(FilePathList, {}),
         -- void UnloadDroppedFiles(FilePathList files);
         UnloadDroppedFiles = fn(void, { FilePathList }),
-        -- long GetFileModTime(const char *fileName);
-        GetFileModTime = fn(long, { cstring }),
+        -- unsigned int GetDirectoryFileCount(const char *dirPath);
+        GetDirectoryFileCount = fn(uint, { cstring }),
+        -- unsigned int GetDirectoryFileCountEx(const char *basePath, const char *filter, bool scanSubdirs);
+        GetDirectoryFileCountEx = fn(uint, { cstring, cstring, bool }),
 
         -- unsigned char *CompressData(const unsigned char *data, int dataSize, int *compDataSize);
         CompressData = fn(c.types.pointer, { c.types.pointer, int, c.types.pointer }),
@@ -566,14 +621,16 @@ return {
         DecompressData = fn(c.types.pointer, { c.types.pointer, int, c.types.pointer }),
         -- char *EncodeDataBase64(const unsigned char *data, int dataSize, int *outputSize);
         EncodeDataBase64 = fn(cstring, { c.types.pointer, int, c.types.pointer }),
-        -- unsigned char *DecodeDataBase64(const unsigned char *data, int *outputSize);
-        DecodeDataBase64 = fn(c.types.pointer, { c.types.pointer, c.types.pointer }),
-        -- unsigned int ComputeCRC32(unsigned char *data, int dataSize);
+        -- unsigned char *DecodeDataBase64(const char *text, int *outputSize);
+        DecodeDataBase64 = fn(c.types.pointer, { cstring, c.types.pointer }),
+        -- unsigned int ComputeCRC32(const unsigned char *data, int dataSize);
         ComputeCRC32 = fn(uint, { c.types.pointer, int }),
-        -- unsigned int *ComputeMD5(unsigned char *data, int dataSize);
+        -- unsigned int *ComputeMD5(const unsigned char *data, int dataSize);
         ComputeMD5 = fn(c.types.pointer, { c.types.pointer, int }),
-        -- unsigned int *ComputeSHA1(unsigned char *data, int dataSize);
+        -- unsigned int *ComputeSHA1(const unsigned char *data, int dataSize);
         ComputeSHA1 = fn(c.types.pointer, { c.types.pointer, int }),
+        -- unsigned int *ComputeSHA256(const unsigned char *data, int dataSize);
+        ComputeSHA256 = fn(c.types.pointer, { c.types.pointer, int }),
 
         -- AutomationEventList LoadAutomationEventList(const char *fileName);
         LoadAutomationEventList = fn(AutomationEventList, { cstring }),
@@ -606,6 +663,8 @@ return {
         GetKeyPressed = fn(int, {}),
         -- int GetCharPressed(void);
         GetCharPressed = fn(int, {}),
+        -- const char *GetKeyName(int key);
+        GetKeyName = fn(cstring, { int }),
         -- void SetExitKey(int key);
         SetExitKey = fn(void, { int }),
 

@@ -71,12 +71,12 @@ export type Fns = {
     DrawSphere: (centerPos: Vector3, radius: float, color: Color) -> (),
     DrawSphereEx: (centerPos: Vector3, radius: float, rings: int, slices: int, color: Color) -> (),
     DrawSphereWires: (centerPos: Vector3, radius: float, rings: int, slices: int, color: Color) -> (),
-    DrawCylinder: (position: Vector3, radiusTop: float, radiusBottom: float, height: float, slices: int, color: Color) -> (),
+    DrawCylinder: (position: Vector3, radiusTop: float, radiusBottom: float, height: float, sides: int, color: Color) -> (),
     DrawCylinderEx: (startPos: Vector3, endPos: Vector3, startRadius: float, endRadius: float, sides: int, color: Color) -> (),
-    DrawCylinderWires: (position: Vector3, radiusTop: float, radiusBottom: float, height: float, slices: int, color: Color) -> (),
+    DrawCylinderWires: (position: Vector3, radiusTop: float, radiusBottom: float, height: float, sides: int, color: Color) -> (),
     DrawCylinderWiresEx: (startPos: Vector3, endPos: Vector3, startRadius: float, endRadius: float, sides: int, color: Color) -> (),
-    DrawCapsule: (startPos: Vector3, endPos: Vector3, radius: float, slices: int, rings: int, color: Color) -> (),
-    DrawCapsuleWires: (startPos: Vector3, endPos: Vector3, radius: float, slices: int, rings: int, color: Color) -> (),
+    DrawCapsule: (startPos: Vector3, endPos: Vector3, radius: float, rings: int, slices: int, color: Color) -> (),
+    DrawCapsuleWires: (startPos: Vector3, endPos: Vector3, radius: float, rings: int, slices: int, color: Color) -> (),
     DrawPlane: (centerPos: Vector3, size: Vector2, color: Color) -> (),
     DrawRay: (ray: Ray, color: Color) -> (),
     DrawGrid: (slices: int, spacing: float) -> (),
@@ -89,12 +89,10 @@ export type Fns = {
     DrawModelEx: (model: Model, position: Vector3, rotationAxis: Vector3, rotationAngle: float, scale: Vector3, tint: Color) -> (),
     DrawModelWires: (model: Model, position: Vector3, scale: float, tint: Color) -> (),
     DrawModelWiresEx: (model: Model, position: Vector3, rotationAxis: Vector3, rotationAngle: float, scale: Vector3, tint: Color) -> (),
-    DrawModelPoints: (model: Model, position: Vector3, scale: float, tint: Color) -> (),
-    DrawModelPointsEx: (model: Model, position: Vector3, rotationAxis: Vector3, rotationAngle: float, scale: Vector3, tint: Color) -> (),
     DrawBoundingBox: (box: BoundingBox, color: Color) -> (),
     DrawBillboard: (camera: CPointer, texture: Texture2D, position: Vector3, scale: float, tint: Color) -> (),
-    DrawBillboardRec: (camera: CPointer, texture: Texture2D, source: Rectangle, position: Vector3, size: Vector2, tint: Color) -> (),
-    DrawBillboardPro: (camera: CPointer, texture: Texture2D, source: Rectangle, position: Vector3, up: Vector3, size: Vector2, origin: Vector2, rotation: float, tint: Color) -> (),
+    DrawBillboardRec: (camera: CPointer, texture: Texture2D, rec: Rectangle, position: Vector3, size: Vector2, tint: Color) -> (),
+    DrawBillboardPro: (camera: CPointer, texture: Texture2D, rec: Rectangle, position: Vector3, up: Vector3, size: Vector2, origin: Vector2, rotation: float, tint: Color) -> (),
     UploadMesh: (mesh: CPointer, dynamic: bool) -> (),
     UpdateMeshBuffer: (mesh: Mesh, index: int, data: CPointer, dataSize: int, offset: int) -> (),
     UnloadMesh: (mesh: Mesh) -> (),
@@ -122,9 +120,8 @@ export type Fns = {
     SetMaterialTexture: (material: CPointer, mapType: int, texture: Texture2D) -> (),
     SetModelMeshMaterial: (model: CPointer, meshId: int, materialId: int) -> (),
     LoadModelAnimations: (fileName: cstring, animCount: CPointer) -> CPointer,
-    UpdateModelAnimation: (model: Model, anim: ModelAnimation, frame: int) -> (),
-    UpdateModelAnimationBones: (model: Model, anim: ModelAnimation, frame: int) -> (),
-    UnloadModelAnimation: (anim: ModelAnimation) -> (),
+    UpdateModelAnimation: (model: Model, anim: ModelAnimation, frame: float) -> (),
+    UpdateModelAnimationEx: (model: Model, animA: ModelAnimation, frameA: float, animB: ModelAnimation, frameB: float, blend: float) -> (),
     UnloadModelAnimations: (animations: CPointer, animCount: int) -> (),
     IsModelAnimationValid: (model: Model, anim: ModelAnimation) -> bool,
     CheckCollisionSpheres: (center1: Vector3, radius1: float, center2: Vector3, radius2: float) -> bool,
@@ -163,17 +160,17 @@ return {
         DrawSphereEx = fn(void, { Vector3, float, int, int, Color }),
         -- void DrawSphereWires(Vector3 centerPos, float radius, int rings, int slices, Color color);
         DrawSphereWires = fn(void, { Vector3, float, int, int, Color }),
-        -- void DrawCylinder(Vector3 position, float radiusTop, float radiusBottom, float height, int slices, Color color);
+        -- void DrawCylinder(Vector3 position, float radiusTop, float radiusBottom, float height, int sides, Color color);
         DrawCylinder = fn(void, { Vector3, float, float, float, int, Color }),
         -- void DrawCylinderEx(Vector3 startPos, Vector3 endPos, float startRadius, float endRadius, int sides, Color color);
         DrawCylinderEx = fn(void, { Vector3, Vector3, float, float, int, Color }),
-        -- void DrawCylinderWires(Vector3 position, float radiusTop, float radiusBottom, float height, int slices, Color color);
+        -- void DrawCylinderWires(Vector3 position, float radiusTop, float radiusBottom, float height, int sides, Color color);
         DrawCylinderWires = fn(void, { Vector3, float, float, float, int, Color }),
         -- void DrawCylinderWiresEx(Vector3 startPos, Vector3 endPos, float startRadius, float endRadius, int sides, Color color);
         DrawCylinderWiresEx = fn(void, { Vector3, Vector3, float, float, int, Color }),
-        -- void DrawCapsule(Vector3 startPos, Vector3 endPos, float radius, int slices, int rings, Color color);
+        -- void DrawCapsule(Vector3 startPos, Vector3 endPos, float radius, int rings, int slices, Color color);
         DrawCapsule = fn(void, { Vector3, Vector3, float, int, int, Color }),
-        -- void DrawCapsuleWires(Vector3 startPos, Vector3 endPos, float radius, int slices, int rings, Color color);
+        -- void DrawCapsuleWires(Vector3 startPos, Vector3 endPos, float radius, int rings, int slices, Color color);
         DrawCapsuleWires = fn(void, { Vector3, Vector3, float, int, int, Color }),
         -- void DrawPlane(Vector3 centerPos, Vector2 size, Color color);
         DrawPlane = fn(void, { Vector3, Vector2, Color }),
@@ -199,17 +196,13 @@ return {
         DrawModelWires = fn(void, { Model, Vector3, float, Color }),
         -- void DrawModelWiresEx(Model model, Vector3 position, Vector3 rotationAxis, float rotationAngle, Vector3 scale, Color tint);
         DrawModelWiresEx = fn(void, { Model, Vector3, Vector3, float, Vector3, Color }),
-        -- void DrawModelPoints(Model model, Vector3 position, float scale, Color tint);
-        DrawModelPoints = fn(void, { Model, Vector3, float, Color }),
-        -- void DrawModelPointsEx(Model model, Vector3 position, Vector3 rotationAxis, float rotationAngle, Vector3 scale, Color tint);
-        DrawModelPointsEx = fn(void, { Model, Vector3, Vector3, float, Vector3, Color }),
         -- void DrawBoundingBox(BoundingBox box, Color color);
         DrawBoundingBox = fn(void, { BoundingBox, Color }),
         -- void DrawBillboard(Camera camera, Texture2D texture, Vector3 position, float scale, Color tint);
         DrawBillboard = fn(void, { raylib.ptrs.Camera, Texture2D, Vector3, float, Color }),
-        -- void DrawBillboardRec(Camera camera, Texture2D texture, Rectangle source, Vector3 position, Vector2 size, Color tint);
+        -- void DrawBillboardRec(Camera camera, Texture2D texture, Rectangle rec, Vector3 position, Vector2 size, Color tint);
         DrawBillboardRec = fn(void, { raylib.ptrs.Camera, Texture2D, Rectangle, Vector3, Vector2, Color }),
-        -- void DrawBillboardPro(Camera camera, Texture2D texture, Rectangle source, Vector3 position, Vector3 up, Vector2 size, Vector2 origin, float rotation, Color tint);
+        -- void DrawBillboardPro(Camera camera, Texture2D texture, Rectangle rec, Vector3 position, Vector3 up, Vector2 size, Vector2 origin, float rotation, Color tint);
         DrawBillboardPro = fn(void, { raylib.ptrs.Camera, Texture2D, Rectangle, Vector3, Vector3, Vector2, Vector2, float, Color }),
         -- void UploadMesh(Mesh *mesh, bool dynamic);
         UploadMesh = fn(void, { c.types.pointer, bool }),
@@ -265,12 +258,10 @@ return {
         SetModelMeshMaterial = fn(void, { c.types.pointer, int, int }),
         -- ModelAnimation *LoadModelAnimations(const char *fileName, int *animCount);
         LoadModelAnimations = fn(c.types.pointer, { cstring, c.types.pointer }),
-        -- void UpdateModelAnimation(Model model, ModelAnimation anim, int frame);
-        UpdateModelAnimation = fn(void, { Model, ModelAnimation, int }),
-        -- void UpdateModelAnimationBones(Model model, ModelAnimation anim, int frame);
-        UpdateModelAnimationBones = fn(void, { Model, ModelAnimation, int }),
-        -- void UnloadModelAnimation(ModelAnimation anim);
-        UnloadModelAnimation = fn(void, { ModelAnimation }),
+        -- void UpdateModelAnimation(Model model, ModelAnimation anim, float frame);
+        UpdateModelAnimation = fn(void, { Model, ModelAnimation, float }),
+        -- void UpdateModelAnimationEx(Model model, ModelAnimation animA, float frameA, ModelAnimation animB, float frameB, float blend);
+        UpdateModelAnimationEx = fn(void, { Model, ModelAnimation, float, ModelAnimation, float, float }),
         -- void UnloadModelAnimations(ModelAnimation *animations, int animCount);
         UnloadModelAnimations = fn(void, { c.types.pointer, int }),
         -- bool IsModelAnimationValid(Model model, ModelAnimation anim);

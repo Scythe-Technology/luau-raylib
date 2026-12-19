@@ -1,7 +1,7 @@
 --!strict
 local pkg = require("@zune/package")
 
-local VERSION = `5.5`
+local VERSION = `6.2`
 local RAYLIB = `https://github.com/raysan5/raylib/releases/download`
 
 return {
@@ -11,19 +11,27 @@ return {
         local pack = b.switch({
             ["x86_64-linux"] = {
                 url = `{RAYLIB}/{VERSION}/raylib-{VERSION}_linux_amd64.tar.gz`,
-                hash = "PSU2KEOzOwjtjEhFnUTFbY_kLXcY1n8gg2FnYF5TDug=",
+                hash = "VFgfrttR6vVa4-4mG3IiejIhtZ4Zt7rhqYQ9OhLge2c=",
+            },
+            ["aarch64-linux"] = {
+                url = `{RAYLIB}/{VERSION}/raylib-{VERSION}_linux_arm64.tar.gz`,
+                hash = "IdaGyWqYfll2SmadqItD0vgkalcI0TnBSqR6jh3Olb0=",
             },
             ["x86_64-macos"] = {
                 url = `{RAYLIB}/{VERSION}/raylib-{VERSION}_macos.tar.gz`,
-                hash = "11KqdUucdcTucgKrDojwcXyVqX_M8DzpcwzoTtHumnI=",
+                hash = "z-xEYukLGelU81WC6LYxsg2Pe0mVmOKkXieqzE8taZY=",
             },
             ["aarch64-macos"] = {
                 url = `{RAYLIB}/{VERSION}/raylib-{VERSION}_macos.tar.gz`,
-                hash = "11KqdUucdcTucgKrDojwcXyVqX_M8DzpcwzoTtHumnI=",
+                hash = "z-xEYukLGelU81WC6LYxsg2Pe0mVmOKkXieqzE8taZY=",
             },
             ["x86_64-windows"] = {
                 url = `{RAYLIB}/{VERSION}/raylib-{VERSION}_win64_mingw-w64.zip`,
-                hash = "KQGEMFQqXJ8g_eRhHzs0RN1u7nHLp6nnDkXvh3-JT90=",
+                hash = "cBFmiiP07dvqkTpqgzwz_OZoS-pCrTuZA_PL8DsjnOw=",
+            },
+            ["aarch64-windows"] = {
+                url = `{RAYLIB}/{VERSION}/raylib-{VERSION}_winarm64_msvc16.zip`,
+                hash = "V_vfy3-e3QxwhvmOuwkaOH-tclARKPT0cTwGZsVbpIE=",
             },
         })
 
@@ -34,17 +42,21 @@ return {
             artifact = true,
         })
         local bin = lib:path(b.switch({
-            ["x86_64-linux"] = "lib/libraylib.so.5.5.0",
-            ["x86_64-macos"] = "lib/libraylib.5.5.0.dylib",
-            ["aarch64-macos"] = "lib/libraylib.5.5.0.dylib",
+            ["x86_64-linux"] = "lib/libraylib.so.6.2.0",
+            ["aarch64-linux"] = "lib/libraylib.so.6.2.0",
+            ["x86_64-macos"] = "lib/libraylib.6.2.0.dylib",
+            ["aarch64-macos"] = "lib/libraylib.6.2.0.dylib",
             ["x86_64-windows"] = "lib/raylib.dll",
+            ["aarch64-windows"] = "lib/raylib.dll",
         }))
 
         local target_name = b.switch({
             ["x86_64-linux"] = "raylib.so",
+            ["aarch64-linux"] = "raylib.so",
             ["x86_64-macos"] = "raylib.dylib",
             ["aarch64-macos"] = "raylib.dylib",
             ["x86_64-windows"] = "raylib.dll",
+            ["aarch64-windows"] = "raylib.dll",
         })
 
         b.export("bin", bin)

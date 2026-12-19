@@ -99,7 +99,7 @@ export type Fns = {
     ImageColorTint: (image: CPointer, color: Color) -> (),
     ImageColorInvert: (image: CPointer) -> (),
     ImageColorGrayscale: (image: CPointer) -> (),
-    ImageColorContrast: (image: CPointer, contrast: float) -> (),
+    ImageColorContrast: (image: CPointer, contrast: int) -> (),
     ImageColorBrightness: (image: CPointer, brightness: int) -> (),
     ImageColorReplace: (image: CPointer, color: Color, replace: Color) -> (),
     LoadImageColors: (image: Image) -> CPointer,
@@ -114,26 +114,36 @@ export type Fns = {
     ImageDrawLine: (dst: CPointer, startPosX: int, startPosY: int, endPosX: int, endPosY: int, color: Color) -> (),
     ImageDrawLineV: (dst: CPointer, start: Vector2, endPos: Vector2, color: Color) -> (),
     ImageDrawLineEx: (dst: CPointer, start: Vector2, endPos: Vector2, thick: int, color: Color) -> (),
+    ImageDrawLineStrip: (dst: CPointer, points: CPointer, pointCount: int, color: Color) -> (),
+    ImageDrawTriangle: (dst: CPointer, v1: Vector2, v2: Vector2, v3: Vector2, color: Color) -> (),
+    ImageDrawTriangleGradient: (dst: CPointer, v1: Vector2, v2: Vector2, v3: Vector2, c1: Color, c2: Color, c3: Color) -> (),
+    ImageDrawTriangleLines: (dst: CPointer, v1: Vector2, v2: Vector2, v3: Vector2, color: Color) -> (),
+    ImageDrawTriangleFan: (dst: CPointer, points: CPointer, pointCount: int, color: Color) -> (),
+    ImageDrawTriangleStrip: (dst: CPointer, points: CPointer, pointCount: int, color: Color) -> (),
+    ImageDrawRectangle: (dst: CPointer, posX: int, posY: int, width: int, height: int, color: Color) -> (),
+    ImageDrawRectangleV: (dst: CPointer, position: Vector2, size: Vector2, color: Color) -> (),
+    ImageDrawRectangleRec: (dst: CPointer, rec: Rectangle, color: Color) -> (),
+    ImageDrawRectanglePro: (dst: CPointer, rec: Rectangle, origin: Vector2, rotation: float, color: Color) -> (),
+    ImageDrawRectangleLines: (dst: CPointer, posX: int, posY: int, width: int, height: int, color: Color) -> (),
+    ImageDrawRectangleLinesEx: (dst: CPointer, rec: Rectangle, thick: int, color: Color) -> (),
+    ImageDrawRectangleGradientEx: (dst: CPointer, rec: Rectangle, col1: Color, col2: Color, col3: Color, col4: Color) -> (),
     ImageDrawCircle: (dst: CPointer, centerX: int, centerY: int, radius: int, color: Color) -> (),
     ImageDrawCircleV: (dst: CPointer, center: Vector2, radius: int, color: Color) -> (),
     ImageDrawCircleLines: (dst: CPointer, centerX: int, centerY: int, radius: int, color: Color) -> (),
     ImageDrawCircleLinesV: (dst: CPointer, center: Vector2, radius: int, color: Color) -> (),
-    ImageDrawRectangle: (dst: CPointer, posX: int, posY: int, width: int, height: int, color: Color) -> (),
-    ImageDrawRectangleV: (dst: CPointer, position: Vector2, size: Vector2, color: Color) -> (),
-    ImageDrawRectangleRec: (dst: CPointer, rec: Rectangle, color: Color) -> (),
-    ImageDrawRectangleLines: (dst: CPointer, rec: Rectangle, thick: int, color: Color) -> (),
-    ImageDrawTriangle: (dst: CPointer, v1: Vector2, v2: Vector2, v3: Vector2, color: Color) -> (),
-    ImageDrawTriangleEx: (dst: CPointer, v1: Vector2, v2: Vector2, v3: Vector2, c1: Color, c2: Color, c3: Color) -> (),
-    ImageDrawTriangleLines: (dst: CPointer, v1: Vector2, v2: Vector2, v3: Vector2, color: Color) -> (),
-    ImageDrawTriangleFan: (dst: CPointer, points: CPointer, pointCount: int, color: Color) -> (),
-    ImageDrawTriangleStrip: (dst: CPointer, points: CPointer, pointCount: int, color: Color) -> (),
-    ImageDraw: (dst: CPointer, src: Image, srcRec: Rectangle, dstRec: Rectangle, tint: Color) -> (),
+    ImageDrawCircleGradient: (dst: CPointer, center: Vector2, radius: float, inner: Color, outer: Color) -> (),
+    ImageDrawImage: (dst: CPointer, src: Image, posX: int, posY: int, tint: Color) -> (),
+    ImageDrawImageEx: (dst: CPointer, src: Image, position: Vector2, rotation: float, scale: float, tint: Color) -> (),
+    ImageDrawImageRec: (dst: CPointer, src: Image, srcRec: Rectangle, position: Vector2, tint: Color) -> (),
+    ImageDrawImagePro: (dst: CPointer, src: Image, srcRec: Rectangle, dstRec: Rectangle, origin: Vector2, rotation: float, tint: Color) -> (),
     ImageDrawText: (dst: CPointer, text: cstring, posX: int, posY: int, fontSize: int, color: Color) -> (),
     ImageDrawTextEx: (dst: CPointer, font: Font, text: cstring, position: Vector2, fontSize: float, spacing: float, tint: Color) -> (),
+    ImageDrawTextPro: (dst: CPointer, font: Font, text: cstring, position: Vector2, origin: Vector2, rotation: float, fontSize: float, spacing: float, tint: Color) -> (),
     LoadTexture: (fileName: cstring) -> Texture2D,
     LoadTextureFromImage: (image: Image) -> Texture2D,
     LoadTextureCubemap: (image: Image, layout: int) -> TextureCubemap,
     LoadRenderTexture: (width: int, height: int) -> RenderTexture2D,
+    LoadRenderTextureEx: (width: int, height: int, format: int) -> RenderTexture2D,
     IsTextureValid: (texture: Texture2D) -> bool,
     UnloadTexture: (texture: Texture2D) -> (),
     IsRenderTextureValid: (target: RenderTexture2D) -> bool,
@@ -146,9 +156,9 @@ export type Fns = {
     DrawTexture: (texture: Texture2D, posX: int, posY: int, tint: Color) -> (),
     DrawTextureV: (texture: Texture2D, position: Vector2, tint: Color) -> (),
     DrawTextureEx: (texture: Texture2D, position: Vector2, rotation: float, scale: float, tint: Color) -> (),
-    DrawTextureRec: (texture: Texture2D, source: Rectangle, position: Vector2, tint: Color) -> (),
-    DrawTexturePro: (texture: Texture2D, source: Rectangle, dest: Rectangle, origin: Vector2, rotation: float, tint: Color) -> (),
-    DrawTextureNPatch: (texture: Texture2D, nPatchInfo: NPatchInfo, dest: Rectangle, origin: Vector2, rotation: float, tint: Color) -> (),
+    DrawTextureRec: (texture: Texture2D, rec: Rectangle, position: Vector2, tint: Color) -> (),
+    DrawTexturePro: (texture: Texture2D, srcrec: Rectangle, dstrec: Rectangle, origin: Vector2, rotation: float, tint: Color) -> (),
+    DrawTextureNPatch: (texture: Texture2D, nPatchInfo: NPatchInfo, dstrec: Rectangle, origin: Vector2, rotation: float, tint: Color) -> (),
     ColorIsEqual: (col1: Color, col2: Color) -> bool,
     Fade: (color: Color, alpha: float) -> Color,
     ColorToInt: (color: Color) -> int,
@@ -268,8 +278,8 @@ return {
         ImageColorInvert = fn(void, {c.types.pointer}),
         -- void ImageColorGrayscale(Image *image);
         ImageColorGrayscale = fn(void, {c.types.pointer}),
-        -- void ImageColorContrast(Image *image, float contrast);
-        ImageColorContrast = fn(void, {c.types.pointer, float}),
+        -- void ImageColorContrast(Image *image, int contrast);
+        ImageColorContrast = fn(void, {c.types.pointer, int}),
         -- void ImageColorBrightness(Image *image, int brightness);
         ImageColorBrightness = fn(void, {c.types.pointer, int}),
         -- void ImageColorReplace(Image *image, Color color, Color replace);
@@ -299,6 +309,32 @@ return {
         ImageDrawLineV = fn(void, {c.types.pointer, Vector2, Vector2, Color}),
         -- void ImageDrawLineEx(Image *dst, Vector2 start, Vector2 end, int thick, Color color);
         ImageDrawLineEx = fn(void, {c.types.pointer, Vector2, Vector2, int, Color}),
+        -- void ImageDrawLineStrip(Image *dst, const Vector2 *points, int pointCount, Color color);
+        ImageDrawLineStrip = fn(void, {c.types.pointer, c.types.pointer, int, Color}),
+        -- void ImageDrawTriangle(Image *dst, Vector2 v1, Vector2 v2, Vector2 v3, Color color);
+        ImageDrawTriangle = fn(void, {c.types.pointer, Vector2, Vector2, Vector2, Color}),
+        -- void ImageDrawTriangleGradient(Image *dst, Vector2 v1, Vector2 v2, Vector2 v3, Color c1, Color c2, Color c3);
+        ImageDrawTriangleGradient = fn(void, {c.types.pointer, Vector2, Vector2, Vector2, Color, Color, Color}),
+        -- void ImageDrawTriangleLines(Image *dst, Vector2 v1, Vector2 v2, Vector2 v3, Color color);
+        ImageDrawTriangleLines = fn(void, {c.types.pointer, Vector2, Vector2, Vector2, Color}),
+        -- void ImageDrawTriangleFan(Image *dst, const Vector2 *points, int pointCount, Color color);
+        ImageDrawTriangleFan = fn(void, {c.types.pointer, c.types.pointer, int, Color}),
+        -- void ImageDrawTriangleStrip(Image *dst, const Vector2 *points, int pointCount, Color color);
+        ImageDrawTriangleStrip = fn(void, {c.types.pointer, c.types.pointer, int, Color}),
+        -- void ImageDrawRectangle(Image *dst, int posX, int posY, int width, int height, Color color);
+        ImageDrawRectangle = fn(void, {c.types.pointer, int, int, int, int, Color}),
+        -- void ImageDrawRectangleV(Image *dst, Vector2 position, Vector2 size, Color color);
+        ImageDrawRectangleV = fn(void, {c.types.pointer, Vector2, Vector2, Color}),
+        -- void ImageDrawRectangleRec(Image *dst, Rectangle rec, Color color);
+        ImageDrawRectangleRec = fn(void, {c.types.pointer, Rectangle, Color}),
+        -- void ImageDrawRectanglePro(Image *dst, Rectangle rec, Vector2 origin, float rotation, Color color);
+        ImageDrawRectanglePro = fn(void, {c.types.pointer, Rectangle, Vector2, float, Color}),
+        -- void ImageDrawRectangleLines(Image *dst, int posX, int posY, int width, int height, Color color);
+        ImageDrawRectangleLines = fn(void, {c.types.pointer, int, int, int, int, Color}),
+        -- void ImageDrawRectangleLinesEx(Image *dst, Rectangle rec, int thick, Color color);
+        ImageDrawRectangleLinesEx = fn(void, {c.types.pointer, Rectangle, int, Color}),
+        -- void ImageDrawRectangleGradientEx(Image *dst, Rectangle rec, Color col1, Color col2, Color col3, Color col4);
+        ImageDrawRectangleGradientEx = fn(void, {c.types.pointer, Rectangle, Color, Color, Color, Color}),
         -- void ImageDrawCircle(Image *dst, int centerX, int centerY, int radius, Color color);
         ImageDrawCircle = fn(void, {c.types.pointer, int, int, int, Color}),
         -- void ImageDrawCircleV(Image *dst, Vector2 center, int radius, Color color);
@@ -307,30 +343,22 @@ return {
         ImageDrawCircleLines = fn(void, {c.types.pointer, int, int, int, Color}),
         -- void ImageDrawCircleLinesV(Image *dst, Vector2 center, int radius, Color color);
         ImageDrawCircleLinesV = fn(void, {c.types.pointer, Vector2, int, Color}),
-        -- void ImageDrawRectangle(Image *dst, int posX, int posY, int width, int height, Color color);
-        ImageDrawRectangle = fn(void, {c.types.pointer, int, int, int, int, Color}),
-        -- void ImageDrawRectangleV(Image *dst, Vector2 position, Vector2 size, Color color);
-        ImageDrawRectangleV = fn(void, {c.types.pointer, Vector2, Vector2, Color}),
-        -- void ImageDrawRectangleRec(Image *dst, Rectangle rec, Color color);
-        ImageDrawRectangleRec = fn(void, {c.types.pointer, Rectangle, Color}),
-        -- void ImageDrawRectangleLines(Image *dst, Rectangle rec, int thick, Color color);
-        ImageDrawRectangleLines = fn(void, {c.types.pointer, Rectangle, int, Color}),
-        -- void ImageDrawTriangle(Image *dst, Vector2 v1, Vector2 v2, Vector2 v3, Color color);
-        ImageDrawTriangle = fn(void, {c.types.pointer, Vector2, Vector2, Vector2, Color}),
-        -- void ImageDrawTriangleEx(Image *dst, Vector2 v1, Vector2 v2, Vector2 v3, Color c1, Color c2, Color c3);
-        ImageDrawTriangleEx = fn(void, {c.types.pointer, Vector2, Vector2, Vector2, Color, Color, Color}),
-        -- void ImageDrawTriangleLines(Image *dst, Vector2 v1, Vector2 v2, Vector2 v3, Color color);
-        ImageDrawTriangleLines = fn(void, {c.types.pointer, Vector2, Vector2, Vector2, Color}),
-        -- void ImageDrawTriangleFan(Image *dst, Vector2 *points, int pointCount, Color color);
-        ImageDrawTriangleFan = fn(void, {c.types.pointer, c.types.pointer, int, Color}),
-        -- void ImageDrawTriangleStrip(Image *dst, Vector2 *points, int pointCount, Color color);
-        ImageDrawTriangleStrip = fn(void, {c.types.pointer, c.types.pointer, int, Color}),
-        -- void ImageDraw(Image *dst, Image src, Rectangle srcRec, Rectangle dstRec, Color tint);
-        ImageDraw = fn(void, {c.types.pointer, Image, Rectangle, Rectangle, Color}),
+        -- void ImageDrawCircleGradient(Image *dst, Vector2 center, float radius, Color inner, Color outer);
+        ImageDrawCircleGradient = fn(void, {c.types.pointer, Vector2, float, Color, Color}),
+        -- void ImageDrawImage(Image *dst, Image src, int posX, int posY, Color tint);
+        ImageDrawImage = fn(void, {c.types.pointer, Image, int, int, Color}),
+        -- void ImageDrawImageEx(Image *dst, Image src, Vector2 position, float rotation, float scale, Color tint);
+        ImageDrawImageEx = fn(void, {c.types.pointer, Image, Vector2, float, float, Color}),
+        -- void ImageDrawImageRec(Image *dst, Image src, Rectangle srcRec, Vector2 position, Color tint);
+        ImageDrawImageRec = fn(void, {c.types.pointer, Image, Rectangle, Vector2, Color}),
+        -- void ImageDrawImagePro(Image *dst, Image src, Rectangle srcRec, Rectangle dstRec, Vector2 origin, float rotation, Color tint);
+        ImageDrawImagePro = fn(void, {c.types.pointer, Image, Rectangle, Rectangle, Vector2, float, Color}),
         -- void ImageDrawText(Image *dst, const char *text, int posX, int posY, int fontSize, Color color);
         ImageDrawText = fn(void, {c.types.pointer, cstring, int, int, int, Color}),
         -- void ImageDrawTextEx(Image *dst, Font font, const char *text, Vector2 position, float fontSize, float spacing, Color tint);
         ImageDrawTextEx = fn(void, {c.types.pointer, Font, cstring, Vector2, float, float, Color}),
+        -- void ImageDrawTextPro(Image *dst, Font font, const char *text, Vector2 position, Vector2 origin, float rotation, float fontSize, float spacing, Color tint);
+        ImageDrawTextPro = fn(void, {c.types.pointer, Font, cstring, Vector2, Vector2, float, float, float, Color}),
 
         -- Texture2D LoadTexture(const char *fileName);
         LoadTexture = fn(Texture2D, {cstring}),
@@ -340,6 +368,8 @@ return {
         LoadTextureCubemap = fn(TextureCubemap, {Image, int}),
         -- RenderTexture2D LoadRenderTexture(int width, int height);
         LoadRenderTexture = fn(RenderTexture2D, {int, int}),
+        -- RenderTexture2D LoadRenderTextureEx(int width, int height, int format);
+        LoadRenderTextureEx = fn(RenderTexture2D, {int, int, int}),
         -- bool IsTextureValid(Texture2D texture);
         IsTextureValid = fn(bool, {Texture2D}),
         -- void UnloadTexture(Texture2D texture);
@@ -366,11 +396,11 @@ return {
         DrawTextureV = fn(void, {Texture2D, Vector2, Color}),
         -- void DrawTextureEx(Texture2D texture, Vector2 position, float rotation, float scale, Color tint);
         DrawTextureEx = fn(void, {Texture2D, Vector2, float, float, Color}),
-        -- void DrawTextureRec(Texture2D texture, Rectangle source, Vector2 position, Color tint);
+        -- void DrawTextureRec(Texture2D texture, Rectangle rec, Vector2 position, Color tint);
         DrawTextureRec = fn(void, {Texture2D, Rectangle, Vector2, Color}),
-        -- void DrawTexturePro(Texture2D texture, Rectangle source, Rectangle dest, Vector2 origin, float rotation, Color tint);
+        -- void DrawTexturePro(Texture2D texture, Rectangle srcrec, Rectangle dstrec, Vector2 origin, float rotation, Color tint);
         DrawTexturePro = fn(void, {Texture2D, Rectangle, Rectangle, Vector2, float, Color}),
-        -- void DrawTextureNPatch(Texture2D texture, NPatchInfo nPatchInfo, Rectangle dest, Vector2 origin, float rotation, Color tint);
+        -- void DrawTextureNPatch(Texture2D texture, NPatchInfo nPatchInfo, Rectangle dstrec, Vector2 origin, float rotation, Color tint);
         DrawTextureNPatch = fn(void, {Texture2D, NPatchInfo, Rectangle, Vector2, float, Color}),
 
         -- bool ColorIsEqual(Color col1, Color col2);
@@ -401,7 +431,7 @@ return {
         ColorLerp = fn(Color, {Color, Color, float}),
         -- Color GetColor(unsigned int hexValue);
         GetColor = fn(Color, {uint}),
-        -- Color GetPixelColor(void *srcPtr, int format);
+        -- Color GetPixelColor(const void *srcPtr, int format);
         GetPixelColor = fn(Color, {c.types.pointer, int}),
         -- void SetPixelColor(void *dstPtr, Color color, int format);
         SetPixelColor = fn(void, {c.types.pointer, Color, int}),

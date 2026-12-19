@@ -49,7 +49,7 @@ export type Fns = {
     LoadFontFromImage: (image: Image, key: Color, firstChar: int) -> Font,
     LoadFontFromMemory: (fileType: cstring, fileData: CPointer, dataSize: int, fontSize: int, codepoints: CPointer, codepointCount: int) -> Font,
     IsFontValid: (font: Font) -> bool,
-    LoadFontData: (fileData: CPointer, dataSize: int, fontSize: int, codepoints: CPointer, codepointCount: int, type_: int) -> CPointer,
+    LoadFontData: (fileData: CPointer, dataSize: int, fontSize: int, codepoints: CPointer, codepointCount: int, type_: int, glyphCount: CPointer) -> CPointer,
     GenImageFontAtlas: (glyphs: CPointer, glyphRecs: CPointer, glyphCount: int, fontSize: int, padding: int, packMethod: int) -> Image,
     UnloadFontData: (glyphs: CPointer, glyphCount: int) -> (),
     UnloadFont: (font: Font) -> (),
@@ -63,6 +63,7 @@ export type Fns = {
     SetTextLineSpacing: (spacing: int) -> (),
     MeasureText: (text: cstring, fontSize: int) -> int,
     MeasureTextEx: (font: Font, text: cstring, fontSize: float, spacing: float) -> Vector2,
+    MeasureTextCodepoints: (font: Font, codepoints: CPointer, length: int, fontSize: float, spacing: float) -> Vector2,
     GetGlyphIndex: (font: Font, codepoint: int) -> int,
     GetGlyphInfo: (font: Font, codepoint: int) -> GlyphInfo,
     GetGlyphAtlasRec: (font: Font, codepoint: int) -> Rectangle,
@@ -75,17 +76,25 @@ export type Fns = {
     GetCodepointNext: (text: cstring, codepointSize: CPointer) -> int,
     GetCodepointPrevious: (text: cstring, codepointSize: CPointer) -> int,
     CodepointToUTF8: (codepoint: int, utf8Size: CPointer) -> CPointer,
+    LoadTextLines: (text: cstring, count: CPointer) -> CPointer,
+    UnloadTextLines: (text: CPointer, lineCount: int) -> (),
     TextCopy: (dst: cstring, src: cstring) -> int,
     TextIsEqual: (text1: cstring, text2: cstring) -> bool,
     TextLength: (text: cstring) -> uint,
     TextFormat: (text: cstring) -> CPointer,
     TextSubtext: (text: cstring, position: int, length: int) -> CPointer,
-    TextReplace: (text: cstring, replace: cstring, by: cstring) -> CPointer,
+    TextRemoveSpaces: (text: cstring) -> CPointer,
+    GetTextBetween: (text: cstring, begin: cstring, end_: cstring) -> CPointer,
+    TextReplace: (text: cstring, search: cstring, replacement: cstring) -> CPointer,
+    TextReplaceAlloc: (text: cstring, search: cstring, replacement: cstring) -> CPointer,
+    TextReplaceBetween: (text: cstring, begin: cstring, end_: cstring, replacement: cstring) -> CPointer,
+    TextReplaceBetweenAlloc: (text: cstring, begin: cstring, end_: cstring, replacement: cstring) -> CPointer,
     TextInsert: (text: cstring, insert: cstring, position: int) -> CPointer,
+    TextInsertAlloc: (text: cstring, insert: cstring, position: int) -> CPointer,
     TextJoin: (textList: CPointer, count: int, delimiter: cstring) -> CPointer,
     TextSplit: (text: cstring, delimiter: char, count: CPointer) -> CPointer,
     TextAppend: (text: cstring, append: cstring, position: CPointer) -> (),
-    TextFindIndex: (text: cstring, find: cstring) -> int,
+    TextFindIndex: (text: cstring, search: cstring) -> int,
     TextToUpper: (text: cstring) -> CPointer,
     TextToLower: (text: cstring) -> CPointer,
     TextToPascal: (text: cstring) -> CPointer,
@@ -102,16 +111,16 @@ return {
         GetFontDefault = fn(Font, {}),
         -- Font LoadFont(const char *fileName);
         LoadFont = fn(Font, { cstring }),
-        -- Font LoadFontEx(const char *fileName, int fontSize, int *codepoints, int codepointCount);
+        -- Font LoadFontEx(const char *fileName, int fontSize, const int *codepoints, int codepointCount);
         LoadFontEx = fn(Font, { cstring, int, c.types.pointer, int }),
         -- Font LoadFontFromImage(Image image, Color key, int firstChar);
         LoadFontFromImage = fn(Font, { Image, Color, int }),
-        -- Font LoadFontFromMemory(const char *fileType, const unsigned char *fileData, int dataSize, int fontSize, int *codepoints, int codepointCount);
+        -- Font LoadFontFromMemory(const char *fileType, const unsigned char *fileData, int dataSize, int fontSize, const int *codepoints, int codepointCount);
         LoadFontFromMemory = fn(Font, { cstring, c.types.pointer, int, int, c.types.pointer, int }),
         -- bool IsFontValid(Font font);
         IsFontValid = fn(bool, { Font }),
-        -- GlyphInfo *LoadFontData(const unsigned char *fileData, int dataSize, int fontSize, int *codepoints, int codepointCount, int type);
-        LoadFontData = fn(c.types.pointer, { c.types.pointer, int, int, c.types.pointer, int, int }),
+        -- GlyphInfo *LoadFontData(const unsigned char *fileData, int dataSize, int fontSize, const int *codepoints, int codepointCount, int type, int *glyphCount);
+        LoadFontData = fn(c.types.pointer, { c.types.pointer, int, int, c.types.pointer, int, int, c.types.pointer }),
         -- Image GenImageFontAtlas(const GlyphInfo *glyphs, Rectangle **glyphRecs, int glyphCount, int fontSize, int padding, int packMethod);
         GenImageFontAtlas = fn(Image, { c.types.pointer, c.types.pointer, int, int, int, int }),
         -- void UnloadFontData(GlyphInfo *glyphs, int glyphCount);
@@ -140,6 +149,8 @@ return {
         MeasureText = fn(int, { cstring, int }),
         -- Vector2 MeasureTextEx(Font font, const char *text, float fontSize, float spacing);
         MeasureTextEx = fn(Vector2, { Font, cstring, float, float }),
+        -- Vector2 MeasureTextCodepoints(Font font, const int *codepoints, int length, float fontSize, float spacing);
+        MeasureTextCodepoints = fn(Vector2, { Font, c.types.pointer, int, float, float }),
         -- int GetGlyphIndex(Font font, int codepoint);
         GetGlyphIndex = fn(int, { Font, int }),
         -- GlyphInfo GetGlyphInfo(Font font, int codepoint);
@@ -166,6 +177,10 @@ return {
         -- const char *CodepointToUTF8(int codepoint, int *utf8Size);
         CodepointToUTF8 = fn(cstring, { int, c.types.pointer }),
 
+        -- char **LoadTextLines(const char *text, int *count);
+        LoadTextLines = fn(c.types.pointer, { cstring, c.types.pointer }),
+        -- void UnloadTextLines(char **text, int lineCount);
+        UnloadTextLines = fn(void, { c.types.pointer, int }),
         -- int TextCopy(char *dst, const char *src);
         TextCopy = fn(int, { cstring, cstring }),
         -- bool TextIsEqual(const char *text1, const char *text2);
@@ -176,27 +191,39 @@ return {
         TextFormat = fn(cstring, { cstring }),
         -- const char *TextSubtext(const char *text, int position, int length);
         TextSubtext = fn(cstring, { cstring, int, int }),
-        -- char *TextReplace(const char *text, const char *replace, const char *by);
+        -- const char *TextRemoveSpaces(const char *text);
+        TextRemoveSpaces = fn(cstring, { cstring }),
+        -- char *GetTextBetween(const char *text, const char *begin, const char *end);
+        GetTextBetween = fn(cstring, { cstring, cstring, cstring }),
+        -- char *TextReplace(const char *text, const char *search, const char *replacement);
         TextReplace = fn(cstring, { cstring, cstring, cstring }),
+        -- char *TextReplaceAlloc(const char *text, const char *search, const char *replacement);
+        TextReplaceAlloc = fn(cstring, { cstring, cstring, cstring }),
+        -- char *TextReplaceBetween(const char *text, const char *begin, const char *end, const char *replacement);
+        TextReplaceBetween = fn(cstring, { cstring, cstring, cstring, cstring }),
+        -- char *TextReplaceBetweenAlloc(const char *text, const char *begin, const char *end, const char *replacement);
+        TextReplaceBetweenAlloc = fn(cstring, { cstring, cstring, cstring, cstring }),
         -- char *TextInsert(const char *text, const char *insert, int position);
         TextInsert = fn(cstring, { cstring, cstring, int }),
-        -- const char *TextJoin(const char **textList, int count, const char *delimiter);
+        -- char *TextInsertAlloc(const char *text, const char *insert, int position);
+        TextInsertAlloc = fn(cstring, { cstring, cstring, int }),
+        -- char *TextJoin(char **textList, int count, const char *delimiter);
         TextJoin = fn(cstring, { c.types.pointer, int, cstring }),
-        -- const char **TextSplit(const char *text, char delimiter, int *count);
+        -- char **TextSplit(const char *text, char delimiter, int *count);
         TextSplit = fn(c.types.pointer, { cstring, char, c.types.pointer }),
         -- void TextAppend(char *text, const char *append, int *position);
         TextAppend = fn(void, { cstring, cstring, c.types.pointer }),
-        -- int TextFindIndex(const char *text, const char *find);
+        -- int TextFindIndex(const char *text, const char *search);
         TextFindIndex = fn(int, { cstring, cstring }),
-        -- const char *TextToUpper(const char *text);
+        -- char *TextToUpper(const char *text);
         TextToUpper = fn(cstring, { cstring }),
-        -- const char *TextToLower(const char *text);
+        -- char *TextToLower(const char *text);
         TextToLower = fn(cstring, { cstring }),
-        -- const char *TextToPascal(const char *text);
+        -- char *TextToPascal(const char *text);
         TextToPascal = fn(cstring, { cstring }),
-        -- const char *TextToSnake(const char *text);
+        -- char *TextToSnake(const char *text);
         TextToSnake = fn(cstring, { cstring }),
-        -- const char *TextToCamel(const char *text);
+        -- char *TextToCamel(const char *text);
         TextToCamel = fn(cstring, { cstring }),
 
         -- int TextToInteger(const char *text);

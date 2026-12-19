@@ -49,7 +49,7 @@ export type Fns = {
     LoadSoundFromWave: (wave: Wave) -> Sound,
     LoadSoundAlias: (source: Sound) -> Sound,
     IsSoundValid: (sound: Sound) -> bool,
-    UpdateSound: (sound: Sound, data: CPointer, sampleCount: int) -> (),
+    UpdateSound: (sound: Sound, data: CPointer, frameCount: int) -> (),
     UnloadWave: (wave: Wave) -> (),
     UnloadSound: (sound: Sound) -> (),
     UnloadSoundAlias: (alias: Sound) -> (),
@@ -131,7 +131,7 @@ return {
         LoadSoundAlias = fn(Sound, { Sound }),
         -- bool IsSoundValid(Sound sound);
         IsSoundValid = fn(bool, { Sound }),
-        -- void UpdateSound(Sound sound, const void *data, int sampleCount);
+        -- void UpdateSound(Sound sound, const void *data, int frameCount);
         UpdateSound = fn(void, { Sound, c.types.pointer, int }),
         -- void UnloadWave(Wave wave);
         UnloadWave = fn(void, { Wave }),
